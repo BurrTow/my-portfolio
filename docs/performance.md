@@ -45,11 +45,13 @@ Monitoring is held until the intro finishes, for the warmup reason above.
 [`usePerfStore`](../src/store/usePerfStore.ts) drops one capability at a time:
 
 1. `backgroundFx` — the drifting stripe backdrop
-2. `mapBackdrop` — the map's cityscape illustration and its pins
+2. the tier falls to `low`, which stills the map (no parallax, hover or zoom)
 
-**The map screen itself is never gated.** It is navigation, and its sidebar
-list is a complete, accessible control on its own, so removing it costs
-usability and gains nothing. Only decoration comes off.
+**The map, its illustration and its pins are never gated.** They are
+navigation. The tier only takes motion away. Its inputs are unreliable too:
+Brave's fingerprinting protection alters the core count, and an earlier rule
+that dropped the illustration on `low` hid the map from Brave users on iPhone.
+Missing or invalid core and memory values count as `mid`.
 
 Dev-only handles exist for exercising each tier without faking hardware:
 
@@ -92,16 +94,14 @@ The map's pointer effects come off the same ladder as everything else.
 
 | | high | medium | low | reduced motion |
 | --- | --- | --- | --- | --- |
-| Depth planes painted | yes | yes | *backdrop dropped* | yes |
-| Per-plane parallax shift | yes | yes | — | no |
-| Whole-stack tilt (2° 2D rotate) | yes | no | — | no |
-| Pin hover scale and glow | yes | yes | — | colour and outline only |
-| Zoom-to-pin on confirm | yes | yes | — | instant swap |
+| Depth planes painted | yes | yes | yes | yes |
+| Per-plane parallax shift | yes | yes | no | no |
+| Whole-stack tilt (2° 2D rotate) | yes | no | no | no |
+| Pin hover scale and glow | yes | yes | no | colour and outline only |
+| Zoom-to-pin on confirm | yes | yes | instant swap | instant swap |
 
-Low tier drops the backdrop entirely through the pre-existing `mapBackdrop`
-flag, so there are no planes and no pins — the sidebar becomes the whole
-screen and remains a complete control. Reduced motion keeps the full painted
-depth and simply stops it moving.
+Low tier and reduced motion both keep the full painted depth and pins and
+simply stop them moving.
 
 A downgrade from the frame monitor takes effect **live**: `tier` is read from
 the store, so the mode changes under an open map and the motion values are

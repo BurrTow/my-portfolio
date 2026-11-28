@@ -4,31 +4,25 @@ import { create } from "zustand";
  * Coarse capability bucket. A starting guess from `detectTier`, which
  * `useFrameMonitor` may later override downward — never upward, since a device
  * that has already missed frames is not going to earn them back.
+ *
+ * The tier only takes effects away (parallax, hover, the travel zoom). It never
+ * hides the map or its pins: the inputs are unreliable — Brave's fingerprinting
+ * protection alters the core count — and the map is navigation, not decoration.
  */
 export type PerfTier = "high" | "mid" | "low";
 
 /**
- * Capability flags, degraded independently rather than as one switch.
- *
- * The pin-select map has no motion of its own, so the ladder is short — only
- * decorative weight comes off:
- *
- *   1. backgroundFx  — the drifting stripe backdrop behind the whole site
- *   2. mapBackdrop   — the map's illustration; pins go with it
- *
- * The map screen itself is never gated. It is navigation, and its sidebar
- * list is a complete, accessible control on its own, so there is nothing to
- * gain by removing it and a usability cost to doing so.
+ * Capability flags, degraded independently rather than as one switch. The
+ * drifting stripe backdrop behind the whole site is the only one.
  */
 export interface PerfFlags {
   backgroundFx: boolean;
-  mapBackdrop: boolean;
 }
 
 const FLAGS_BY_TIER: Record<PerfTier, PerfFlags> = {
-  high: { backgroundFx: true, mapBackdrop: true },
-  mid: { backgroundFx: true, mapBackdrop: true },
-  low: { backgroundFx: false, mapBackdrop: false },
+  high: { backgroundFx: true },
+  mid: { backgroundFx: true },
+  low: { backgroundFx: false },
 };
 
 interface PerfState extends PerfFlags {
@@ -38,7 +32,7 @@ interface PerfState extends PerfFlags {
   /** Replaces every flag with that tier's defaults. Used for the initial
    * guess and by the dev-only `__setTier` handle. */
   setTier: (tier: PerfTier) => void;
-  /** Drops the next capability on the ladder. No-op once everything is off. */
+  /** Drops the backdrop, then the map's motion. No-op once at low. */
   downgrade: () => void;
 }
 
@@ -50,8 +44,7 @@ export const usePerfStore = create<PerfState>((set, get) => ({
   downgrade: () => {
     const s = get();
     if (s.backgroundFx) return set({ backgroundFx: false, downgraded: true });
-    if (s.mapBackdrop)
-      return set({ mapBackdrop: false, tier: "low", downgraded: true });
+    if (s.tier !== "low") return set({ tier: "low", downgraded: true });
   },
 }));
 

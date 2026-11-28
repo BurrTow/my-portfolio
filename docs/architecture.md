@@ -168,8 +168,8 @@ regression described in [performance](performance.md).
 
 ### [`usePerfStore`](../src/store/usePerfStore.ts) — capability flags
 
-Holds `tier` plus one boolean per degradable feature (`backgroundFx`,
-`mapBackdrop`). Features come off a ladder rather than all at once. Covered in
+Holds `tier` plus the `backgroundFx` flag. Effects come off a ladder rather
+than all at once, and the map always renders. Covered in
 [performance](performance.md).
 
 ## Data layer
@@ -181,7 +181,7 @@ No CMS, no fetching, no async. Content is typed arrays compiled into the bundle.
 | [`data/site.ts`](../src/data/site.ts) | Name, tagline, bio, contact — read by the title screen, About tab and map status card |
 | [`data/projects.ts`](../src/data/projects.ts) | Projects tab, detail view, demo panel |
 | [`data/certificates.ts`](../src/data/certificates.ts) | Certificates tab and lightbox |
-| [`data/links.ts`](../src/data/links.ts) | Repos tab (currently an empty array by design) |
+| [`data/links.ts`](../src/data/links.ts) | Repos tab and the map's repo count, derived from each project's `repo` |
 | [`data/resume.ts`](../src/data/resume.ts) | Resume tab |
 
 Types live in [`types/content.ts`](../src/types/content.ts). Optional fields are
