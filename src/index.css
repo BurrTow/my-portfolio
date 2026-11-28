@@ -8,63 +8,68 @@
      from here). Dark doubles as the no-attribute default; index.html sets
      data-theme before first paint.
 
-     Contrast, dark: ink 17.6:1 on page, /70 8.9:1, /50 5.0:1 (the floor for
-     body text). Accent as small text is 4.4:1 here, so in dark it is kept to
-     labels and blocks. */
+     Dark is black, red (#d6001c, #a80016) and white. By calculation:
+       ink 17.6:1 on page; /40 (alpha 0.55) 5.7:1 on cards
+       white on red 5.0:1, on dark red higher
+       red on page is 3.6:1: large text, borders and blocks only. Small
+       accent text reads --link, which is white here. */
   :root,
   :root[data-theme="dark"] {
     color-scheme: dark;
     --page: 14 14 16;
-    --surface: 22 22 26;
+    --surface: 9 9 10;
     --raised: 29 29 34;
-    --border: 43 111 255;
+    --border: 245 245 240;
     --ink: 245 245 240;
-    --ink-fade: 1;
+    /* Lifts faint ink: /40 lands at 0.55 alpha. */
+    --ink-fade: 0.75;
     --ink-muted: 176 176 173;
-    --accent: 43 111 255;
-    /* White on this is 4.64:1, where the brighter accent is 3.98:1. */
-    --accent-strong: 30 95 255;
-    --accent-tint: 15 42 107;
-    /* Same role in both themes: text on a blue or red fill stays light and
-       the red stays red. */
+    --accent: 214 0 28;
+    --accent-strong: 214 0 28;
+    --accent-hover: 168 0 22;
+    --accent-tint: 168 0 22;
+    /* Same role in both themes: text on an accent or red fill stays light. */
     --on-accent: 245 245 240;
-    --danger: 217 30 54;
-    --focus: 217 30 54;
-    --highlight: 43 111 255;
+    --danger: 214 0 28;
+    /* White: a red ring would vanish on the red fills and panel. */
+    --focus: 245 245 240;
+    --highlight: 245 245 240;
+    /* Small accent-coloured text, and the bar marking the active tab. */
+    --link: 245 245 240;
+    --marker: 245 245 240;
 
-    /* Navigation rail (see .rail): master's page and accent. */
+    /* Navigation rail (see .rail). */
     --rail: 14 14 16;
-    --rail-edge: 43 111 255;
-    --rail-icon: 43 111 255;
+    --rail-edge: 214 0 28;
+    --rail-icon: 176 176 173;
 
-    /* The blue side of the split. The page panel (--field-*) is the page
-       colour in dark, so it paints nothing; the .on-blue values equal the
-       dark defaults. Only the map shows the split, as a wedge. */
-    --field-from: 14 14 16;
-    --field-to: 14 14 16;
-    /* Hairline along the map wedge; light draws none. */
-    --split-edge: 77 163 255;
-    --split-edge-alpha: 0.4;
-    --blue-page: 14 14 16;
+    /* The red side of the split: the page panel (BackgroundFX) and the map
+       area. The .on-blue values apply on the map and the theme toggle. */
+    --field-from: 214 0 28;
+    --field-to: 168 0 22;
+    /* Hairline along both cuts; light draws none. */
+    --split-edge: 245 245 240;
+    --split-edge-alpha: 0.9;
+    --blue-page: 143 0 20;
     --blue-ink: 245 245 240;
-    --blue-ink-fade: 1;
-    --blue-accent: 43 111 255;
-    --blue-focus: 217 30 54;
+    --blue-ink-fade: 0.75;
+    --blue-accent: 245 245 240;
+    --blue-focus: 245 245 240;
     --split-on: 1;
     --split-wedge: 14 14 16;
-    --stripe: 43 111 255;
+    --stripe: 214 0 28;
 
-    /* Map skyline (CityscapeBackdrop). Near planes darker, far lighter. */
-    --cb-sky-top: #0d255e;
-    --cb-sky-mid: #0e1020;
-    --cb-far: #2b4c8c;
-    --cb-mid-top: #16264e;
-    --cb-mid-bottom: #0b1022;
-    --cb-near-top: #0c1730;
-    --cb-near-bottom: #05070e;
-    --cb-side: #03050a;
-    --cb-fore: #05070c;
-    --cb-fog: #16264f;
+    /* Map skyline (CityscapeBackdrop): black silhouettes on a red sky. */
+    --cb-sky-top: #d6001c;
+    --cb-sky-mid: #b30018;
+    --cb-far: #000000;
+    --cb-mid-top: #2a0509;
+    --cb-mid-bottom: #0e0e10;
+    --cb-near-top: #17171a;
+    --cb-near-bottom: #050506;
+    --cb-side: #000000;
+    --cb-fore: #000000;
+    --cb-fog: #4a000a;
   }
 
   /* Persona 3 Reload menu, white-dominant: white rail and cards, a pale
@@ -94,11 +99,14 @@
     --ink-muted: 63 95 130;
     --accent: 18 105 204;
     --accent-strong: 14 90 180;
+    --accent-hover: 18 105 204;
     --accent-tint: 109 154 199;
     --on-accent: 255 255 255;
     --danger: 217 30 54;
     --focus: 217 30 54;
     --highlight: 81 238 252;
+    --link: 18 105 204;
+    --marker: 217 30 54;
 
     /* Opaque white rail. Divider #6d9ac7 at the class's /20 (/30 on the
        mobile bar). Icons are drawn at /70, so the base is a deep blue derived
@@ -158,8 +166,7 @@
 }
 
 /* Nav rail and theme toggle keep master's p3-* classes; these re-point the
-   variables those classes read, so dark resolves to exactly master's colours
-   and light gets its own. Plain CSS, so it is always emitted.
+   variables those classes read, so each theme can colour the rail separately. Plain CSS, so it is always emitted.
    Rail: bg-p3-black reads --page (the rail surface), border-p3-blue/20 reads
    the nav's --accent (the divider); the items inside read --accent again
    (the inactive icons). */
@@ -263,7 +270,7 @@
   --action-notch: 8px;
   /* Resolved here, at the root, so a scope that re-points --accent (.on-blue
      on the theme toggle) cannot turn the hover fill cyan under white ink. */
-  --action-hover: var(--accent);
+  --action-hover: var(--accent-hover);
 }
 
 @media (pointer: coarse) {
@@ -319,7 +326,7 @@
   height: var(--action-h-sm);
 }
 
-/* Primary: filled blue (TRAVEL, MAP, the theme toggle). Secondary: outlined
+/* Primary: filled accent (TRAVEL, MAP, the theme toggle). Secondary: outlined
    (CLOSE). */
 .action-primary {
   --action-edge: var(--accent-strong);
@@ -344,8 +351,8 @@
   }
 }
 
-/* Anything sitting on the blue side of the split: the page colour becomes the
-   deep blue, and ink, accent and focus become cyan. A no-op in dark. Fills
+/* Anything sitting on the coloured side of the split: the page colour becomes
+   the deep blue or red, and ink, accent and focus become cyan or white. Fills
    that carry their own text (.bg-p3-red etc. below) still win on themselves. */
 .on-blue {
   --page: var(--blue-page);
@@ -370,6 +377,20 @@
     100% 100%,
     calc(var(--split-h) * tan(var(--split-angle))) 100%
   );
+}
+
+/* Hairline on the panel's cut: same skew from the top-left corner as the clip,
+   so it traces the edge. Transparent in light. */
+.split-blue::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  transform-origin: top left;
+  transform: skewX(var(--split-angle));
+  background-color: rgb(var(--split-edge) / var(--split-edge-alpha));
 }
 
 /* The same edge for a container of unknown height (the map area): a page-
@@ -422,6 +443,129 @@
   }
   .card-pop:hover .card-pop-img {
     transform: scale(1.05);
+  }
+}
+
+/* Dark only, from here to the reduced-motion block. Light never matches. */
+
+/* The skyline haze fades from near-black, not --accent, so silhouettes stay
+   dark. Set here only: light falls back to --accent (CityscapeBackdrop). */
+:root:not([data-theme="light"]) {
+  --cb-haze: #0e0e10;
+}
+
+/* Filled buttons take the tab's slant instead of the notch. */
+:root:not([data-theme="light"]) .clip-notch.bg-p3-blue-deep,
+:root:not([data-theme="light"]) .action-primary::before,
+:root:not([data-theme="light"]) .action-primary::after {
+  clip-path: polygon(0 0, calc(100% - var(--tab-cut)) 0, 100% 100%, 0 100%);
+}
+
+/* Header buttons (Map, theme toggle) sit on the red panel, so they are black.
+   The smaller cut keeps clear of the 40px toggle's icon. */
+:root:not([data-theme="light"]) .header-chip {
+  --tab-cut: var(--tag-cut);
+  --action-edge: var(--rail);
+  --action-fill: var(--rail);
+  background-color: rgb(var(--rail));
+}
+
+/* The toggle paints its fill on pseudo-elements, not on itself. */
+:root:not([data-theme="light"]) .header-chip.action {
+  background-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-theme="light"]) .header-chip:hover {
+    --action-edge: var(--on-accent);
+    --action-fill: var(--on-accent);
+    --action-ink: var(--rail);
+    color: rgb(var(--rail));
+    background-color: rgb(var(--on-accent));
+  }
+
+  :root:not([data-theme="light"]) .header-chip.action:hover {
+    background-color: transparent;
+  }
+}
+
+/* Map pins: black tags with white text; the selected one is white with a red
+   outline, since red would vanish on the red map. */
+:root:not([data-theme="light"]) .map-tag {
+  background-color: rgb(var(--rail));
+  color: rgb(var(--on-accent));
+}
+
+:root:not([data-theme="light"]) .map-pin {
+  background-color: rgb(var(--rail));
+}
+
+:root:not([data-theme="light"]) .map-tag.is-selected {
+  background-color: rgb(var(--on-accent));
+  color: rgb(var(--rail));
+  /* Black edge outside the red bar, or the bar merges into the red map. */
+  background-image: linear-gradient(
+    90deg,
+    rgb(var(--rail)) 3px,
+    rgb(var(--danger)) 3px 8px,
+    transparent 8px
+  );
+}
+
+:root:not([data-theme="light"]) .map-pin.is-selected {
+  background-color: rgb(var(--on-accent));
+  box-shadow: 0 0 0 2px rgb(var(--rail));
+}
+
+:root:not([data-theme="light"]) .map-pin.is-selected > svg {
+  color: rgb(var(--rail));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* A hard ring in place of light's soft glow. */
+  :root:not([data-theme="light"]) .group:hover .map-pin:not(.is-selected) {
+    box-shadow: 0 0 0 3px rgb(var(--on-accent));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Nav hover: the tab's fill slides in behind a red leading edge. --danger,
+     because .rail re-points --accent. */
+  :root:not([data-theme="light"])
+    .slant-tab:not([aria-selected="true"], .is-active)::before {
+    background: linear-gradient(
+      90deg,
+      rgb(var(--danger)) 4px,
+      rgb(var(--raised)) 4px
+    );
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 140ms ease-out;
+  }
+
+  :root:not([data-theme="light"])
+    .slant-tab:not([aria-selected="true"], .is-active):hover::before {
+    transform: scaleX(1);
+  }
+
+  /* Card hover: a red slash runs along the bottom edge. It is inside the
+     .notched span, so the card's shape clips it. */
+  :root:not([data-theme="light"]) .card-slash::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: -1;
+    width: 100%;
+    height: 6px;
+    background-color: rgb(var(--danger));
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--tag-cut)) 100%, 0 100%);
+    transform: translateX(-101%);
+    transition: transform 150ms ease-out;
+  }
+
+  :root:not([data-theme="light"]) .group:hover .card-slash::after {
+    transform: translateX(0);
   }
 }
 

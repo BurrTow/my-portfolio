@@ -338,7 +338,7 @@ export function CityscapeBackdrop({
       >
         <defs>
           <linearGradient id="cb-fog" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopOpacity="0" style={{ stopColor: "rgb(var(--accent))" }} />
+            <stop offset="0%" stopOpacity="0" style={{ stopColor: "var(--cb-haze, rgb(var(--accent)))" }} />
             <stop offset="70%" stopOpacity="0.4" style={{ stopColor: "var(--cb-fog)" }} />
             <stop offset="100%" stopOpacity="0.85" style={{ stopColor: "rgb(var(--page))" }} />
           </linearGradient>

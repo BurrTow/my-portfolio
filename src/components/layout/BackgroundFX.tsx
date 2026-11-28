@@ -27,8 +27,7 @@ export function BackgroundFX() {
       aria-hidden
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-p3-black"
     >
-      {/* The blue side of the split, static. In dark its gradient stops are the
-          page colour, so it paints nothing new.
+      {/* The coloured side of the split, static: blue in light, red in dark.
           xl and up: a panel on the right, --blue-width wide at the top. Below
           xl the content column reaches far enough right that heading text
           would land on the blue, so it shrinks to a corner behind the toggle

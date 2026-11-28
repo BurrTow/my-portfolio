@@ -73,8 +73,8 @@ export function MapDetail({ selected }: { selected: TabId }) {
             style={{ gridArea: "1 / 1" }}
           >
             <div className="flex items-center gap-2">
-              <TabIcon id={selected} className="h-4 w-4 shrink-0 text-p3-blue" />
-              <p className="font-ui text-xs font-bold uppercase tracking-widest text-p3-blue">
+              <TabIcon id={selected} className="h-4 w-4 shrink-0 text-link" />
+              <p className="font-ui text-xs font-bold uppercase tracking-widest text-link">
                 {pin.label}
               </p>
             </div>

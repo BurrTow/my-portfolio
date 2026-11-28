@@ -479,7 +479,7 @@ export function DemoPanel({ project }: { project: Project }) {
 
   return (
     <section className="mt-8">
-      <h4 className="mb-3 font-ui text-xs font-bold uppercase tracking-widest text-p3-blue">
+      <h4 className="mb-3 font-ui text-xs font-bold uppercase tracking-widest text-link">
         Demo
       </h4>
       {demo.type === "live" && <LiveDemo url={demo.url} title={project.title} />}

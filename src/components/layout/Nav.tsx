@@ -78,7 +78,7 @@ export function Nav() {
                 }`}
               />
               {isActive && (
-                <span className="absolute left-0 top-0 h-full w-1 bg-p3-red" />
+                <span className="absolute left-0 top-0 h-full w-1 bg-marker" />
               )}
             </motion.button>
           );
@@ -117,7 +117,7 @@ export function Nav() {
                   layout
                   layoutDependency={activeTab}
                   transition={selectionHighlightTransition}
-                  className="absolute inset-x-0 top-0 h-1 bg-p3-red"
+                  className="absolute inset-x-0 top-0 h-1 bg-marker"
                 />
               )}
               <TabIcon

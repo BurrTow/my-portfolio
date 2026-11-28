@@ -308,7 +308,7 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
           <p className="font-ui text-xs uppercase tracking-widest text-p3-white/40">
             Status
           </p>
-          <p className="font-ui text-sm font-semibold uppercase tracking-wide text-p3-blue">
+          <p className="font-ui text-sm font-semibold uppercase tracking-wide text-link">
             Open to opportunities
           </p>
         </div>
@@ -383,7 +383,7 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
                       {pin.label}
                     </span>
                     {isSel && (
-                      <span className="absolute left-0 top-0 h-full w-1 bg-p3-red" />
+                      <span className="absolute left-0 top-0 h-full w-1 bg-marker" />
                     )}
                   </button>
                 </li>
@@ -405,8 +405,8 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
             // Below md the 18rem floor is what overflowed the column and
             // pushed the HUD off-screen, so the map takes the leftover height
             // instead, with a small floor only to stop it collapsing.
-            // on-blue: in light this is the blue side of the split, so pin
-            // labels, rings and highlights turn cyan. A no-op in dark.
+            // on-blue: the coloured side of the split, so pin labels, rings and
+            // highlights turn cyan in light and white in dark.
             className="on-blue notched relative min-h-[8rem] flex-1 overflow-hidden md:min-h-[18rem] [--fill:theme(colors.p3-black.panel)]"
           >
             <motion.div
@@ -471,11 +471,11 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
                       } ${FOCUS_RING}`}
                     >
                       <span
-                        className={`slant-tag whitespace-nowrap py-1 pl-3 pr-4 font-ui text-xs font-semibold uppercase tracking-wide transition-[colors,transform] duration-150 ${
+                        className={`map-tag slant-tag whitespace-nowrap py-1 pl-3 pr-4 font-ui text-xs font-semibold uppercase tracking-wide transition-[colors,transform] duration-150 ${
                           hoverFx ? "group-hover:-translate-y-0.5" : ""
                         } ${
                           isSel
-                            ? "bg-p3-red text-p3-white"
+                            ? "is-selected bg-p3-red text-p3-white"
                             : "bg-p3-black/85 text-p3-white/80"
                         }`}
                       >
@@ -484,13 +484,13 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
                       <span
                         // 44px below md: the minimum comfortable tap target,
                         // and the diamond is the part people aim at.
-                        className={`flex h-11 w-11 rotate-45 items-center justify-center border-2 transition-[colors,transform,box-shadow] duration-150 md:h-8 md:w-8 ${
+                        className={`map-pin flex h-11 w-11 rotate-45 items-center justify-center border-2 transition-[colors,transform,box-shadow] duration-150 md:h-8 md:w-8 ${
                           hoverFx
                             ? "group-hover:scale-[1.12] group-hover:shadow-[0_0_14px_3px_rgb(var(--accent)/0.5)] group-active:scale-95"
                             : ""
                         } ${
                           isSel
-                            ? "border-p3-red bg-p3-blue-deep"
+                            ? "is-selected border-p3-red bg-p3-blue-deep"
                             : "border-p3-blue/70 bg-p3-black"
                         }`}
                       >

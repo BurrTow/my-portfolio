@@ -28,7 +28,7 @@ export function ThemeToggle() {
       // group: 32px tall with the 8px notch, 40px wide (44x44 on touch). The
       // top keeps its centre level with the Map button's (34px down).
       // on-blue: it sits on the blue panel/corner, so its ring is cyan in light.
-      className="on-blue action action-sm action-primary fixed right-[5.75rem] top-[calc(34px_-_var(--action-h-sm)_/_2)] z-20 w-[max(40px,var(--action-h-sm))]"
+      className="header-chip on-blue action action-sm action-primary fixed right-[5.75rem] top-[calc(34px_-_var(--action-h-sm)_/_2)] z-20 w-[max(40px,var(--action-h-sm))]"
     >
       {/* Both icons stay mounted so the swap is a cross-fade, not a remount. */}
       <SunIcon

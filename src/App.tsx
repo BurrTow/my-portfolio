@@ -54,7 +54,7 @@ export default function App() {
       {!mapOpen && (
         <button
           onClick={() => setMapOpen(true)}
-          className={`clip-notch fixed right-4 top-4 z-30 bg-p3-blue-deep px-4 py-2 font-ui text-sm font-semibold uppercase tracking-wide text-p3-white hover:bg-p3-blue ${FOCUS_RING}`}
+          className={`header-chip clip-notch fixed right-4 top-4 z-30 bg-p3-blue-deep px-4 py-2 font-ui text-sm font-semibold uppercase tracking-wide text-p3-white hover:bg-accent-hover ${FOCUS_RING}`}
         >
           Map
         </button>

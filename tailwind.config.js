@@ -27,10 +27,16 @@ export default {
           DEFAULT: token("accent"),
           // Fills that carry on-accent text.
           strong: token("accent-strong"),
+          // Hovered fill.
+          hover: token("accent-hover"),
           // Subdued tint for muted edges and wipe bars.
           tint: token("accent-tint"),
         },
         "on-accent": token("on-accent"),
+        // Small accent-coloured text (white in dark).
+        link: token("link"),
+        // Bar marking the active tab (white in dark, red in light).
+        marker: token("marker"),
         // Cyan in light: on the blue side only.
         highlight: token("highlight"),
         // Emphasis only: selection underline, one slash per section.

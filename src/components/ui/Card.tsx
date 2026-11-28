@@ -26,7 +26,7 @@ export function Card({ children, className = "", pop = true, ...props }: CardPro
       {...props}
     >
       <span aria-hidden className="absolute inset-0">
-        <span className="notched block h-full w-full origin-center transition-transform duration-150 ease-out [--fill:theme(colors.p3-black.panel)] group-hover:[--edge:theme(colors.p3-red.DEFAULT)] group-hover:[--fill:theme(colors.p3-black.raised)] group-active:scale-[0.98]" />
+        <span className={`${pop ? "card-slash" : ""} notched block h-full w-full origin-center transition-transform duration-150 ease-out [--fill:theme(colors.p3-black.panel)] group-hover:[--edge:theme(colors.p3-red.DEFAULT)] group-hover:[--fill:theme(colors.p3-black.raised)] group-active:scale-[0.98]`} />
       </span>
       <div className="relative p-5">{children}</div>
     </div>

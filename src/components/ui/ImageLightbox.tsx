@@ -99,7 +99,7 @@ export function ImageLightbox({
             e.stopPropagation();
             onClose();
           }}
-          className={`clip-notch shrink-0 bg-p3-blue-deep px-4 py-2 font-ui text-sm font-semibold uppercase tracking-wide text-p3-white hover:bg-p3-blue ${FOCUS_RING}`}
+          className={`clip-notch shrink-0 bg-p3-blue-deep px-4 py-2 font-ui text-sm font-semibold uppercase tracking-wide text-p3-white hover:bg-accent-hover ${FOCUS_RING}`}
         >
           Close
         </button>

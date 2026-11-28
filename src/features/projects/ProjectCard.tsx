@@ -75,7 +75,7 @@ export function ProjectCard({
             target="_blank"
             rel="noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className={`mt-4 inline-block font-ui text-xs font-semibold uppercase tracking-wide text-p3-blue underline-offset-4 hover:underline ${FOCUS_RING}`}
+            className={`mt-4 inline-block font-ui text-xs font-semibold uppercase tracking-wide text-link underline-offset-4 hover:underline ${FOCUS_RING}`}
           >
             View Repo ↗
           </a>
