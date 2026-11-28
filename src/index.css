@@ -37,17 +37,20 @@
     --rail-edge: 43 111 255;
     --rail-icon: 43 111 255;
 
-    /* The blue side of the split (BackgroundFX panel, map area). In dark every
-       value equals what is already there, so the split paints nothing new and
-       .on-blue changes nothing. */
+    /* The blue side of the split. The page panel (--field-*) is the page
+       colour in dark, so it paints nothing; the .on-blue values equal the
+       dark defaults. Only the map shows the split, as a wedge. */
     --field-from: 14 14 16;
     --field-to: 14 14 16;
+    /* Hairline along the map wedge; light draws none. */
+    --split-edge: 77 163 255;
+    --split-edge-alpha: 0.4;
     --blue-page: 14 14 16;
     --blue-ink: 245 245 240;
     --blue-ink-fade: 1;
     --blue-accent: 43 111 255;
     --blue-focus: 217 30 54;
-    --split-on: 0;
+    --split-on: 1;
     --split-wedge: 14 14 16;
     --stripe: 43 111 255;
 
@@ -106,6 +109,7 @@
 
     --field-from: 18 105 204;
     --field-to: 8 52 122;
+    --split-edge-alpha: 0;
     --blue-page: 8 52 122;
     --blue-ink: 81 238 252;
     --blue-ink-fade: 0;
@@ -129,8 +133,15 @@
     --cb-fog: #0b4a96;
   }
 
+  /* On phones the map wedge covers the About pin, so dark leaves it off. */
+  @media (max-width: 767px) {
+    :root:not([data-theme="light"]) {
+      --split-on: 0;
+    }
+  }
+
   /* Split geometry, shared by the page panel and the map. Not colours, so one
-     set serves both themes; the dark theme never shows the split. */
+     set serves both themes. */
   :root {
     --split-angle: 12deg;
     --blue-width: 28vw;
@@ -363,7 +374,7 @@
 
 /* The same edge for a container of unknown height (the map area): a page-
    coloured block hung off the left edge and skewed, so its right side runs
-   from the top-left corner down at --split-angle. Invisible in dark. */
+   from the top-left corner down at --split-angle. */
 .split-wedge {
   position: absolute;
   top: 0;
@@ -373,6 +384,7 @@
   transform-origin: top right;
   transform: skewX(var(--split-angle));
   background-color: rgb(var(--split-wedge));
+  border-right: 2px solid rgb(var(--split-edge) / var(--split-edge-alpha));
   opacity: var(--split-on);
   pointer-events: none;
 }

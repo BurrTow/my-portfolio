@@ -504,7 +504,7 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
                 })}
               </CityscapeBackdrop>
             </motion.div>
-            {/* Light only: the split's hard diagonal on the map's left edge.
+            {/* The split's hard diagonal on the map's left edge.
                 Pins sit clear of it (the cut reaches ~14% of the width at the
                 very bottom), and it never takes a pointer event. */}
             <div aria-hidden className="split-wedge" />
