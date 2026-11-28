@@ -12,7 +12,6 @@ Desktop nav rail and the map's destination list.
 | --- | --- |
 | Shape | right end slanted: `--tab-cut` 16px |
 | Size | `--tab-h` 40px, 48px on touch; padding `0 24px 0 16px`; `--tab-gap` 8px |
-| Phone map list | below `md`, `.tab-grid`: two columns (the fifth spans both), 48px, padding `0 16px 0 12px`, smaller label |
 | Fill | on `::before`, so the focus ring is never clipped |
 | Label | `TAB_LABEL` from `buttonStyles.ts` |
 | Rest | transparent |

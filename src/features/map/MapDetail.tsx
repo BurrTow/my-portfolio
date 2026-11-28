@@ -38,9 +38,7 @@ export function MapDetail({ selected }: { selected: TabId }) {
   const count = COUNTS[selected];
 
   return (
-    // Dropped on short phones, where the map needs the height for its pins and
-    // the selected list entry already names the destination.
-    <div className="notched flex flex-col p-3 md:p-4 [--fill:theme(colors.p3-black.panel)] [@media(max-width:767px)_and_(max-height:663px)]:hidden">
+    <div className="notched flex flex-col p-3 md:p-4 [--fill:theme(colors.p3-black.panel)]">
       {/* Identity — constant. Dropped below md: the same name and location are
           one tap away on the About card, and on a phone this card's job is to
           describe the highlighted destination without eating the map's height. */}

@@ -110,9 +110,8 @@ the file in `public/certificates/` and export WebP at ~1600px wide.
 
 ### A repo link
 
-Set `repo` on a project. `src/data/links.ts` builds the Repos tab and the map's
-count from those, so the URL is written once. With no project repos the tab
-shows a "coming soon" empty state.
+Append to `repoLinks` in `src/data/links.ts`. The Repos tab shows a
+"coming soon" empty state while the array is empty, which is its current state.
 
 ### A demo
 

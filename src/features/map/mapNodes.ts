@@ -9,11 +9,10 @@ export interface MapPin {
   x: number;
   y: number;
   /**
-   * Percentage of the backdrop below `md`. The near plane is drawn at 1.09, so
-   * a pin lands at 50 + 1.09 * (value - 50) percent. These keep every label and
-   * diamond at least 16px inside a map of 328x219px or more (a 360px-wide
-   * phone), without two pins overlapping. Recheck both if a value or label
-   * changes.
+   * Percentage of the backdrop below `md`, where the frame is tall and narrow
+   * and the artwork is cropped to its middle. Chosen so that after the near
+   * plane's 1.09 oversize no pin's label leaves the frame, and no two pins in
+   * adjacent rows overlap even when the map is only ~180px tall.
    */
   mobileX: number;
   mobileY: number;
@@ -31,8 +30,8 @@ export const MAP_PINS: MapPin[] = [
     blurb: "Things built end to end, shipped or shelved.",
     x: 20,
     y: 40,
-    mobileX: 23,
-    mobileY: 28,
+    mobileX: 24,
+    mobileY: 24,
   },
   {
     id: "certificates",
@@ -41,7 +40,7 @@ export const MAP_PINS: MapPin[] = [
     x: 44,
     y: 22,
     mobileX: 50,
-    mobileY: 47,
+    mobileY: 49,
   },
   {
     id: "repos",
@@ -49,8 +48,8 @@ export const MAP_PINS: MapPin[] = [
     blurb: "Public source, where the code is readable.",
     x: 70,
     y: 36,
-    mobileX: 77,
-    mobileY: 28,
+    mobileX: 76,
+    mobileY: 25,
   },
   {
     id: "resume",
@@ -58,8 +57,8 @@ export const MAP_PINS: MapPin[] = [
     blurb: "The one-page version, kept current.",
     x: 80,
     y: 66,
-    mobileX: 77,
-    mobileY: 66.5,
+    mobileX: 74,
+    mobileY: 73,
   },
   {
     id: "about",
@@ -67,8 +66,8 @@ export const MAP_PINS: MapPin[] = [
     blurb: "Who is behind all of this, briefly.",
     x: 36,
     y: 70,
-    mobileX: 23,
-    mobileY: 66.5,
+    mobileX: 26,
+    mobileY: 75,
   },
 ];
 
