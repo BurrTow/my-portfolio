@@ -324,17 +324,16 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
             showBackdrop ? "order-2 shrink-0 md:order-none lg:w-72" : "w-full"
           }`}
         >
-          {/* With a backdrop the list is a swipeable strip below md, so five
-              entries cost one row instead of five. Without one it is the only
-              control on the screen and stays a full list. */}
+          {/* With a backdrop the list is a two-column grid below md, so every
+              destination is on screen and the map still has height. Without
+              one it is the only control on the screen and stays a full list. */}
           {/* rail: the same icon/divider tokens as the nav rail, so the two
-              lists match. -m-1 p-1 leaves room for the focus ring, which the
-              swipe strip's overflow would otherwise clip. */}
+              lists match. */}
           <ul
-            className={`rail -m-1 flex gap-[var(--tab-gap)] p-1 ${
+            className={`rail -m-1 gap-[var(--tab-gap)] p-1 ${
               showBackdrop
-                ? "overflow-x-auto md:flex-col md:overflow-x-visible"
-                : "flex-col"
+                ? "tab-grid grid grid-cols-2 md:flex md:flex-col"
+                : "flex flex-col"
             }`}
           >
             {MAP_PINS.map((pin) => {
@@ -342,7 +341,8 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
               return (
                 <li
                   key={pin.id}
-                  className={showBackdrop ? "shrink-0 md:shrink" : ""}
+                  // The fifth entry spans both columns.
+                  className={showBackdrop ? "max-md:last:col-span-2" : ""}
                 >
                   <button
                     onClick={() => choose(pin.id)}
@@ -374,7 +374,7 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
                       }`}
                     />
                     <span
-                      className={`${TAB_LABEL} whitespace-nowrap transition-colors duration-150 ${
+                      className={`${TAB_LABEL} whitespace-nowrap transition-colors duration-150 max-md:text-sm max-[359px]:text-xs ${
                         isSel
                           ? "text-p3-white"
                           : "text-p3-white/65 group-hover:text-p3-white"
@@ -504,10 +504,12 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
                 })}
               </CityscapeBackdrop>
             </motion.div>
-            {/* The split's hard diagonal on the map's left edge.
-                Pins sit clear of it (the cut reaches ~14% of the width at the
-                very bottom), and it never takes a pointer event. */}
-            <div aria-hidden className="split-wedge" />
+            {/* The split's hard diagonal on the map's left edge, md and up:
+                on a phone it would cut into the pins, so the map is a plain
+                notched rectangle there. Pins sit clear of it (the cut reaches
+                ~14% of the width at the very bottom), and it never takes a
+                pointer event. */}
+            <div aria-hidden className="split-wedge hidden md:block" />
           </div>
         )}
       </div>

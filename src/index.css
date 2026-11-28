@@ -73,7 +73,6 @@
     --blue-ink-fade: 0.75;
     --blue-accent: 245 245 240;
     --blue-focus: 245 245 240;
-    --split-on: 1;
     --split-wedge: 14 14 16;
     --stripe: 214 0 28;
 
@@ -158,7 +157,6 @@
     --blue-ink-fade: 0;
     --blue-accent: 81 238 252;
     --blue-focus: 81 238 252;
-    --split-on: 1;
     --split-wedge: 243 247 250;
     --stripe: 109 154 199;
 
@@ -174,13 +172,6 @@
     --cb-side: #05234a;
     --cb-fore: #041b3a;
     --cb-fog: #0b4a96;
-  }
-
-  /* On phones the map wedge covers the About pin, so dark leaves it off. */
-  @media (max-width: 767px) {
-    :root:not([data-theme="light"]) {
-      --split-on: 0;
-    }
   }
 
   /* Below xl the dark panel is only the corner behind the header buttons. Its
@@ -290,6 +281,18 @@
 
   .slant-tab:not([aria-selected="true"], .is-active):hover > * {
     translate: 4px 0;
+  }
+}
+
+/* The map's destination list below md, a two-column grid: 48px tabs whatever
+   the pointer, and less left padding so "Certificates" fits a column. */
+@media (max-width: 767px) {
+  .tab-grid {
+    --tab-h: 48px;
+  }
+
+  .tab-grid .slant-tab {
+    padding: 0 16px 0 12px;
   }
 }
 
@@ -511,7 +514,6 @@
   transform: skewX(var(--split-angle));
   background-color: rgb(var(--split-wedge));
   border-right: 2px solid rgb(var(--split-edge) / var(--split-edge-alpha));
-  opacity: var(--split-on);
   pointer-events: none;
 }
 
