@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import type { ReactNode } from "react";
-import { FOCUS_RING } from "@/components/ui/buttonStyles";
+import { buttonClassNames } from "@/components/ui/buttonStyles";
 
 /**
  * Full-screen viewer for a single image.
@@ -99,7 +99,7 @@ export function ImageLightbox({
             e.stopPropagation();
             onClose();
           }}
-          className={`clip-notch shrink-0 bg-p3-blue-deep px-4 py-2 font-ui text-sm font-semibold uppercase tracking-wide text-p3-white hover:bg-accent-hover ${FOCUS_RING}`}
+          className={`${buttonClassNames("ghost")} shrink-0`}
         >
           Close
         </button>

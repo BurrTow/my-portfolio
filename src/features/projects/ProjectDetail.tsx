@@ -54,7 +54,7 @@ export function ProjectDetail({
       {credit && (
         <p className="mt-4 font-ui text-sm text-p3-white/40">{credit}</p>
       )}
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className="mt-6 flex flex-wrap gap-2">
         {project.link && (
           <LinkButton href={project.link} target="_blank" rel="noreferrer">
             View Live ↗

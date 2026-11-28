@@ -55,6 +55,8 @@ necessary. Keep solutions simple and focused:
   trade-offs. A decision that reverses an ADR should add a new one rather than
   edit the old.
 
+- **Shapes:** [`docs/shapes.md`](docs/shapes.md) defines the four shape primitives (navigation tab, pin tag, action button, container); use them rather than adding new cut shapes.
+
 - **Animation libraries.** Framer Motion is the app-wide library. **GSAP may
   only be imported inside `src/features/projects/DemoPanel.tsx`**, where it is
   lazy-loaded via `import("gsap")` so it stays out of the entry chunk. Anything

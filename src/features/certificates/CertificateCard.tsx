@@ -61,7 +61,7 @@ export function CertificateCard({
             // The card itself may be the control that opens the scan, so this
             // link has to stop the click from also triggering it.
             onClick={(e) => e.stopPropagation()}
-            className="mt-3 px-3 py-1.5 text-xs"
+            className="mt-3"
           >
             Verify ↗
           </LinkButton>

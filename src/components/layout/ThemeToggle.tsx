@@ -3,12 +3,11 @@ import { useThemeStore } from "@/store/useThemeStore";
 /**
  * Light/dark switch, parked just left of App.tsx's fixed Map button.
  *
- * shortcut: the offset assumes the Map button is ~66px wide (right-4 plus a
- * three-letter label); if that label or its font changes, move both into one
- * flex row in App.tsx instead.
+ * Shape, sizes, position, colours and focus ring come from .action in
+ * index.css, shared with the Map button.
  *
- * Shape, fill and focus ring come from .action in index.css; the fill is on
- * pseudo-elements, so its clip never hides the ring.
+ * shortcut: the Map button has a fixed width (--action-map-w) so this can sit
+ * one gap from it; if its label outgrows that, put both in one flex row.
  *
  * z-20, under the map overlay's z-30, so it never sits on top of the map
  * header while the Map button itself is hidden.
@@ -24,11 +23,7 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={light ? "Switch to dark mode" : "Switch to light mode"}
       aria-pressed={light}
-      // Primary header action, filled like MAP so the pair reads as one
-      // group: 32px tall with the 8px notch, 40px wide (44x44 on touch). The
-      // top keeps its centre level with the Map button's (34px down).
-      // on-blue: it sits on the blue panel/corner, so its ring is cyan in light.
-      className="header-chip on-blue action action-sm action-primary fixed right-[5.75rem] top-[calc(34px_-_var(--action-h-sm)_/_2)] z-20 w-[max(40px,var(--action-h-sm))]"
+      className="action action-sm action-chip action-toggle z-20"
     >
       {/* Both icons stay mounted so the swap is a cross-fade, not a remount. */}
       <SunIcon

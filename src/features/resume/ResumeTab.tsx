@@ -30,7 +30,7 @@ export function ResumeTab() {
         title="Resume"
         subtitle={`Last updated ${resumeMeta.updated}.`}
       />
-      <div className="mb-6 flex flex-wrap gap-3">
+      <div className="mb-6 flex flex-wrap gap-2">
         <LinkButton href={resumeMeta.fileUrl} download>
           Download PDF ↓
         </LinkButton>

@@ -96,13 +96,6 @@ export const bladeItemVariantsMobile: Variants = {
 /** Active-tab selection highlight — sharp snap, no overshoot. */
 export const selectionHighlightTransition: Transition = SNAP;
 
-/** Card/button hover + tap feedback — immediate, no lag. */
-export const pressableVariants: Variants = {
-  rest: { scale: 1, skewX: 0 },
-  hover: { scale: 1.02, transition: { duration: 0.12, ease: "easeOut" } },
-  tap: { scale: 0.97, transition: { duration: 0.08, ease: "easeOut" } },
-};
-
 /** Staggered reveal for list/grid content within a tab. */
 export const staggerContainer: Variants = {
   initial: {},

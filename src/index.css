@@ -26,7 +26,6 @@
     --ink-muted: 176 176 173;
     --accent: 214 0 28;
     --accent-strong: 214 0 28;
-    --accent-hover: 168 0 22;
     --accent-tint: 168 0 22;
     /* Same role in both themes: text on an accent or red fill stays light. */
     --on-accent: 245 245 240;
@@ -38,13 +37,32 @@
     --link: 245 245 240;
     --marker: 245 245 240;
 
+    /* Action buttons (.action). chip: the header pair, on the red panel. Its
+       fill is --surface's near-black, not --page: 3.06:1 against the panel
+       behind it, where --page would be 2.97:1. */
+    --action-chip-bg: 9 9 10;
+    --action-chip-fg: 245 245 240;
+    --action-chip-bg-hover: 245 245 240;
+    --action-chip-fg-hover: 14 14 16;
+    --action-chip-focus: 245 245 240;
+    --action-bg: 214 0 28;
+    --action-fg: 245 245 240;
+    --action-bg-hover: 168 0 22;
+    --action-fg-hover: 245 245 240;
+    --action-secondary-bg: 14 14 16;
+    --action-secondary-fg: 245 245 240;
+    --action-secondary-border: 245 245 240;
+    --action-secondary-bg-hover: 245 245 240;
+    --action-secondary-fg-hover: 14 14 16;
+    --action-focus: 245 245 240;
+
     /* Navigation rail (see .rail). */
     --rail: 14 14 16;
     --rail-edge: 214 0 28;
     --rail-icon: 176 176 173;
 
     /* The red side of the split: the page panel (BackgroundFX) and the map
-       area. The .on-blue values apply on the map and the theme toggle. */
+       area. The .on-blue values apply on the map. */
     --field-from: 214 0 28;
     --field-to: 168 0 22;
     /* Hairline along both cuts; light draws none. */
@@ -99,7 +117,6 @@
     --ink-muted: 63 95 130;
     --accent: 18 105 204;
     --accent-strong: 14 90 180;
-    --accent-hover: 18 105 204;
     --accent-tint: 109 154 199;
     --on-accent: 255 255 255;
     --danger: 217 30 54;
@@ -107,6 +124,24 @@
     --highlight: 81 238 252;
     --link: 18 105 204;
     --marker: 217 30 54;
+
+    /* Action buttons. The header pair is white with blue ink so it stands off
+       the blue panel, and its focus ring is white there. */
+    --action-chip-bg: 255 255 255;
+    --action-chip-fg: 18 105 204;
+    --action-chip-bg-hover: 233 240 247;
+    --action-chip-fg-hover: 18 105 204;
+    --action-chip-focus: 255 255 255;
+    --action-bg: 18 105 204;
+    --action-fg: 255 255 255;
+    --action-bg-hover: 14 90 180;
+    --action-fg-hover: 255 255 255;
+    --action-secondary-bg: 255 255 255;
+    --action-secondary-fg: 18 105 204;
+    --action-secondary-border: 18 105 204;
+    --action-secondary-bg-hover: 233 240 247;
+    --action-secondary-fg-hover: 18 105 204;
+    --action-focus: 18 105 204;
 
     /* Opaque white rail. Divider #6d9ac7 at the class's /20 (/30 on the
        mobile bar). Icons are drawn at /70, so the base is a deep blue derived
@@ -145,6 +180,14 @@
   @media (max-width: 767px) {
     :root:not([data-theme="light"]) {
       --split-on: 0;
+    }
+  }
+
+  /* Below xl the dark panel is only the corner behind the header buttons. Its
+     darker end would put them under 3:1, so it is flat red there. */
+  @media (max-width: 1279px) {
+    :root:not([data-theme="light"]) {
+      --field-to: 214 0 28;
     }
   }
 
@@ -260,24 +303,31 @@
   --tag-cut: 8px;
 }
 
-/* Action button: notched top-right corner. Like the tab, the shape lives on
-   pseudo-elements behind the content (::before the edge, ::after the fill
-   1px inside it), so the focus ring on the element is never clipped. No
-   `position` for the same reason as .slant-tab: callers set it. */
+/* Action button: notched top-right corner, one shape in both themes. Like the
+   tab, the shape lives on pseudo-elements behind the content (::before the
+   edge, ::after the fill 1px inside it), so the focus ring on the element is
+   never clipped. No `position` here for the same reason as .slant-tab. */
 :root {
   --action-h: 40px;
   --action-h-sm: 32px;
   --action-notch: 8px;
-  /* Resolved here, at the root, so a scope that re-points --accent (.on-blue
-     on the theme toggle) cannot turn the hover fill cyan under white ink. */
-  --action-hover: var(--accent-hover);
+  /* Header pair: inset from the corner, gap, and the two fixed widths. MAP's
+     width is fixed so the toggle can sit exactly one gap from it. */
+  --action-inset: 16px;
+  --action-gap: 8px;
+  --action-icon-w: 40px;
+  --action-map-w: 64px;
+  /* Invisible extra tap area around the header pair, touch only. */
+  --action-hit-x: 0px;
+  --action-hit-y: 0px;
 }
 
 @media (pointer: coarse) {
   :root {
     --action-h: 48px;
-    /* Header buttons keep a 44px target on touch. */
-    --action-h-sm: 44px;
+    /* 40x32 drawn, 44x44 tappable. */
+    --action-hit-x: 2px;
+    --action-hit-y: 6px;
   }
 }
 
@@ -290,6 +340,8 @@
   height: var(--action-h);
   padding: 0 16px;
   color: rgb(var(--action-ink));
+  white-space: nowrap;
+  transition: color 150ms;
 }
 
 .action::before,
@@ -318,36 +370,89 @@
 }
 
 .action:focus-visible {
-  outline: 2px solid rgb(var(--focus));
+  outline: 2px solid rgb(var(--action-ring, var(--action-focus)));
   outline-offset: 2px;
 }
 
+/* Compact: 32px drawn. The transparent border is the touch tap area; the
+   pseudo-elements stop inside it. */
 .action-sm {
-  height: var(--action-h-sm);
+  height: calc(var(--action-h-sm) + 2 * var(--action-hit-y));
+  border-color: transparent;
+  border-width: var(--action-hit-y) 0;
 }
 
-/* Primary: filled accent (TRAVEL, MAP, the theme toggle). Secondary: outlined
-   (CLOSE). */
+/* Icon-only: a square at the button height (40px, 48px on touch). */
+.action-icon {
+  width: var(--action-h);
+  padding: 0;
+}
+
+/* Header pair (theme toggle, MAP). Always fixed, so the position lives here
+   with the sizes. */
+.action-map,
+.action-toggle {
+  position: fixed;
+  top: calc(var(--action-inset) - var(--action-hit-y));
+}
+
+.action-map {
+  right: var(--action-inset);
+  width: var(--action-map-w);
+}
+
+.action-toggle {
+  right: calc(
+    var(--action-inset) + var(--action-map-w) + var(--action-gap) -
+      var(--action-hit-x)
+  );
+  width: calc(var(--action-icon-w) + 2 * var(--action-hit-x));
+  border-width: var(--action-hit-y) var(--action-hit-x);
+}
+
+/* Colour roles. chip: the header pair. Primary: filled. Secondary: outlined.
+   Muted: an inert stand-in, no hover. */
+.action-muted {
+  --action-edge: var(--accent-tint);
+  --action-fill: var(--surface);
+  --action-ink: var(--ink-muted);
+}
+
+.action-chip {
+  --action-edge: var(--action-chip-bg);
+  --action-fill: var(--action-chip-bg);
+  --action-ink: var(--action-chip-fg);
+  --action-ring: var(--action-chip-focus);
+}
+
 .action-primary {
-  --action-edge: var(--accent-strong);
-  --action-fill: var(--accent-strong);
-  --action-ink: var(--on-accent);
+  --action-edge: var(--action-bg);
+  --action-fill: var(--action-bg);
+  --action-ink: var(--action-fg);
 }
 
 .action-secondary {
-  --action-edge: var(--border);
-  --action-fill: var(--surface);
-  --action-ink: var(--ink);
+  --action-edge: var(--action-secondary-border);
+  --action-fill: var(--action-secondary-bg);
+  --action-ink: var(--action-secondary-fg);
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .action-chip:hover {
+    --action-edge: var(--action-chip-bg-hover);
+    --action-fill: var(--action-chip-bg-hover);
+    --action-ink: var(--action-chip-fg-hover);
+  }
+
   .action-primary:hover {
-    --action-edge: var(--action-hover);
-    --action-fill: var(--action-hover);
+    --action-edge: var(--action-bg-hover);
+    --action-fill: var(--action-bg-hover);
+    --action-ink: var(--action-fg-hover);
   }
 
   .action-secondary:hover {
-    --action-fill: var(--raised);
+    --action-fill: var(--action-secondary-bg-hover);
+    --action-ink: var(--action-secondary-fg-hover);
   }
 }
 
@@ -411,9 +516,9 @@
 }
 
 /* Ink is dark in light mode, so anything on an accent fill re-points it at
-   on-accent. Elements that carry the fill class get it automatically (this is
-   what keeps the Map button in App.tsx legible); `on-accent` covers fills set
-   some other way, and works with hover:/group-hover:. */
+   on-accent. Elements that carry the fill class get it automatically;
+   `on-accent` covers fills set some other way, and works with
+   hover:/group-hover:. */
 .bg-p3-blue-deep,
 .bg-accent-strong,
 .bg-p3-red,
@@ -452,41 +557,6 @@
    dark. Set here only: light falls back to --accent (CityscapeBackdrop). */
 :root:not([data-theme="light"]) {
   --cb-haze: #0e0e10;
-}
-
-/* Filled buttons take the tab's slant instead of the notch. */
-:root:not([data-theme="light"]) .clip-notch.bg-p3-blue-deep,
-:root:not([data-theme="light"]) .action-primary::before,
-:root:not([data-theme="light"]) .action-primary::after {
-  clip-path: polygon(0 0, calc(100% - var(--tab-cut)) 0, 100% 100%, 0 100%);
-}
-
-/* Header buttons (Map, theme toggle) sit on the red panel, so they are black.
-   The smaller cut keeps clear of the 40px toggle's icon. */
-:root:not([data-theme="light"]) .header-chip {
-  --tab-cut: var(--tag-cut);
-  --action-edge: var(--rail);
-  --action-fill: var(--rail);
-  background-color: rgb(var(--rail));
-}
-
-/* The toggle paints its fill on pseudo-elements, not on itself. */
-:root:not([data-theme="light"]) .header-chip.action {
-  background-color: transparent;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :root:not([data-theme="light"]) .header-chip:hover {
-    --action-edge: var(--on-accent);
-    --action-fill: var(--on-accent);
-    --action-ink: var(--rail);
-    color: rgb(var(--rail));
-    background-color: rgb(var(--on-accent));
-  }
-
-  :root:not([data-theme="light"]) .header-chip.action:hover {
-    background-color: transparent;
-  }
 }
 
 /* Map pins: black tags with white text; the selected one is white with a red

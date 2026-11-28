@@ -78,7 +78,6 @@ function LiveDemo({ url, title }: { url?: string; title: string }) {
           href={url}
           target="_blank"
           rel="noreferrer"
-          className="px-3 py-1.5 text-xs"
         >
           Open in new tab ↗
         </LinkButton>
@@ -404,7 +403,7 @@ function ImageDemo({ images, title }: { images?: DemoImage[]; title: string }) {
               type="button"
               onClick={() => go(-1)}
               aria-label="Previous screenshot"
-              className={`clip-notch absolute left-2 top-1/2 z-10 -translate-y-1/2 bg-p3-black/85 px-3 py-2 font-ui text-sm font-semibold text-p3-white hover:bg-p3-blue-deep hover:on-accent ${FOCUS_RING}`}
+              className="action action-secondary action-icon absolute left-2 top-1/2 z-10 -translate-y-1/2 font-ui text-sm font-semibold"
             >
               ←
             </button>
@@ -412,7 +411,7 @@ function ImageDemo({ images, title }: { images?: DemoImage[]; title: string }) {
               type="button"
               onClick={() => go(1)}
               aria-label="Next screenshot"
-              className={`clip-notch absolute right-2 top-1/2 z-10 -translate-y-1/2 bg-p3-black/85 px-3 py-2 font-ui text-sm font-semibold text-p3-white hover:bg-p3-blue-deep hover:on-accent ${FOCUS_RING}`}
+              className="action action-secondary action-icon absolute right-2 top-1/2 z-10 -translate-y-1/2 font-ui text-sm font-semibold"
             >
               →
             </button>

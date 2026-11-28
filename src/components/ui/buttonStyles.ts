@@ -10,11 +10,9 @@ export const FOCUS_RING =
 export const TAB_LABEL =
   "-skew-x-6 font-ui text-lg font-semibold uppercase tracking-wide";
 
+/** The action-button primitive (docs/shapes.md). Shape, size, padding, colours
+ * and focus ring come from .action in index.css; only type is set here. */
 export function buttonClassNames(variant: ButtonVariant = "primary") {
-  const base = `inline-flex items-center gap-2 px-5 py-2.5 font-ui font-semibold uppercase tracking-wide text-sm transition-colors duration-150 disabled:opacity-40 disabled:pointer-events-none ${FOCUS_RING}`;
-  const styles =
-    variant === "primary"
-      ? "clip-notch bg-p3-blue-deep text-p3-white hover:bg-accent-hover"
-      : "notched text-p3-white [--fill:theme(colors.p3-black.panel)] hover:[--fill:theme(colors.p3-blue.deep)] hover:on-accent";
-  return `${base} ${styles}`;
+  const role = variant === "primary" ? "action-primary" : "action-secondary";
+  return `action ${role} relative font-ui text-sm font-semibold uppercase tracking-wide disabled:pointer-events-none disabled:opacity-40`;
 }

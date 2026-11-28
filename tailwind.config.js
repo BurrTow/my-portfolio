@@ -27,8 +27,6 @@ export default {
           DEFAULT: token("accent"),
           // Fills that carry on-accent text.
           strong: token("accent-strong"),
-          // Hovered fill.
-          hover: token("accent-hover"),
           // Subdued tint for muted edges and wipe bars.
           tint: token("accent-tint"),
         },
@@ -118,7 +116,6 @@ export default {
       const CUT = "1rem";
       const NOTCH = `polygon(0 0, calc(100% - ${CUT}) 0, 100% ${CUT}, 100% 100%, 0 100%)`;
       const BLADE = `polygon(0 0, 100% 0, 100% 100%, ${CUT} 100%, 0 calc(100% - ${CUT}))`;
-      const SLICE = "polygon(0 0, calc(100% - 1.5rem) 0, 100% 100%, 0 100%)";
 
       // A plain `border` next to a `clip-path` breaks: the clip erases the
       // border along the diagonal and leaves the straight edges hanging. So an
@@ -143,9 +140,7 @@ export default {
       });
 
       addUtilities({
-        ".clip-slice": { clipPath: SLICE },
         ".clip-blade": { clipPath: BLADE },
-        ".clip-notch": { clipPath: NOTCH },
         ".notched": outlined(NOTCH),
         ".bladed": outlined(BLADE),
       });
