@@ -57,6 +57,17 @@ necessary. Keep solutions simple and focused:
 
 - **Shapes:** [`docs/shapes.md`](docs/shapes.md) defines the four shape primitives (navigation tab, pin tag, action button, container); use them rather than adding new cut shapes.
 
+- **Theme separation.** Light mode is the reference and is frozen unless I
+  explicitly ask to change it. Dark-mode changes live in dark-only components,
+  dark-only constants, or CSS scoped to dark (`:root:not([data-theme="light"])`
+  or `[data-theme="dark"]`); never change a shared code path in a way that
+  alters light mode. When a component needs different visuals per theme, split
+  it into Light/Dark variants behind a thin switch that keeps shared behaviour
+  (triggers, timing hooks, accessibility) in one place — see `MaskWipe`. No
+  full-panel white or near-white and no large sudden brightness jumps in any
+  wipe or transition. Details in
+  [`docs/architecture.md`](docs/architecture.md#theme-separation).
+
 - **Animation libraries.** Framer Motion is the app-wide library. **GSAP may
   only be imported inside `src/features/projects/DemoPanel.tsx`**, where it is
   lazy-loaded via `import("gsap")` so it stays out of the entry chunk. Anything

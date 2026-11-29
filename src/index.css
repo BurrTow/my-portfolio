@@ -697,6 +697,27 @@
 
 /* The swing out overshoots (the animation's --motion-ease); the return to
    level uses the exit curve so it never tips past 0. */
+/* Resume preview, dark only: a near-black frame (the panel's own fill) with
+   room around the PDF, and the PDF fades in once the tab's enter has played.
+   380ms mirrors darkSliceVariants (theme/darkMotion.ts): pop in from the
+   0.231s cover point, 0.15s long. */
+:root:not([data-theme="light"]) .resume-frame {
+  padding: 28px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-theme="light"]) .resume-frame > iframe {
+    animation: resume-fade var(--motion-fast) ease-out
+      380ms both;
+  }
+}
+
+@keyframes resume-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes card-tilt {
   40% {
     rotate: -1.5deg;

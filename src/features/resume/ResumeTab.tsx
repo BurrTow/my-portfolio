@@ -44,7 +44,7 @@ export function ResumeTab() {
         </LinkButton>
       </div>
       {isDesktop && (
-        <Panel className="overflow-hidden">
+        <Panel className="resume-frame overflow-hidden">
           <iframe
             src={resumeMeta.fileUrl}
             title="Resume preview"

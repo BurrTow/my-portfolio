@@ -65,6 +65,18 @@ dynamic import when the carousel first mounts, for direction-aware slides and
 a drag that follows the finger. It is the only GSAP in the codebase and it is
 not in the entry chunk — see [ADR 0007](adr/0007-gsap-in-the-demo-carousel.md).
 
+### Theme separation
+
+Light mode is the reference and is frozen unless a change to it is
+explicitly asked for. Dark-mode work lives in dark-only components, dark-only
+constants, or CSS scoped to dark (`:root:not([data-theme="light"])`, which
+also covers the no-attribute default, or `[data-theme="dark"]`); a shared code
+path is never changed in a way that alters light. When a component needs
+different visuals per theme, it is split into Light/Dark variants behind a
+thin switch that keeps shared behaviour (triggers, timing hooks,
+accessibility) in one place, as `MaskWipe` does. No wipe or transition uses a
+full-panel white or near-white, or makes a large sudden jump in brightness.
+
 ### Motion tokens
 
 Each theme has its own feel; what animates and when stays the same. Light
@@ -94,9 +106,20 @@ In dev, a check compares the two on load and on every theme change and logs a
 
 Each transition is deliberately distinct:
 
-- **`SliceTransition`** — diagonal clip-path reveal, for tab-to-tab content swaps.
-- **`MaskWipe`** — skewed bars sweeping across, triggered by `navSeq`. Transform
-  only, never clip-path: it spans the viewport, and clip-path is paint.
+- **`SliceTransition`** — diagonal clip-path reveal, for tab-to-tab content
+  swaps. Dark swaps to `darkSliceVariants`: a 100ms fade-out, then a quick
+  pop in at the wipe's cover point.
+- **`MaskWipe`** — skewed panels sweeping across, triggered by `navSeq`. It
+  owns the trigger and container and reads the theme once per wipe; the
+  visuals are [`LightWipe`](../src/components/transitions/LightWipe.tsx) (six
+  bars, the frozen reference) or
+  [`DarkWipe`](../src/components/transitions/DarkWipe.tsx) (a red and a
+  near-black panel with a thin white leading edge that slam across 70ms apart
+  and leave at once, never holding full cover; the red one alone on the low
+  tier). Dark timing lives in
+  [`theme/darkMotion.ts`](../src/theme/darkMotion.ts). Reduced motion renders nothing.
+  Transform only, never clip-path: it spans the viewport, and clip-path is
+  paint.
 - **`mapScreenVariants`** — scale + fade. The map is a dialog opening *on top of*
   the page, not a content swap in the same slot, so it reads differently from
   tab navigation.
