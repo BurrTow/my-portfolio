@@ -110,8 +110,9 @@ the file in `public/certificates/` and export WebP at ~1600px wide.
 
 ### A repo link
 
-Append to `repoLinks` in `src/data/links.ts`. The Repos tab shows a
-"coming soon" empty state while the array is empty, which is its current state.
+Set `repo` on a project. `src/data/links.ts` builds the Repos tab and the map's
+count from those, so the URL is written once. With no project repos the tab
+shows a "coming soon" empty state.
 
 ### A demo
 
@@ -146,8 +147,8 @@ Two things to know before the first deploy:
 The site measures the device instead of assuming. A cheap static guess runs
 first (`useDeviceTier`), then `useFrameMonitor` samples real frame times for a
 few seconds and downgrades if the device is not keeping up — dropping the
-drifting backdrop first, then the map illustration. Navigation is never gated;
-only decoration comes off.
+drifting backdrop first, then the map's motion. Navigation is never gated: the
+map and its pins always render; only motion comes off.
 
 One regression class has bitten this project repeatedly: **a translucent
 full-viewport layer animating over other animating content**. Overlays here are

@@ -176,9 +176,12 @@
     --cb-fog: #0b4a96;
   }
 
-  /* On phones the map wedge covers the About pin, so dark leaves it off. */
+  /* On phones the map wedge covers the About pin, so both themes leave it off
+     and the map is the plain notched rectangle. `[data-theme]` outranks the
+     light block's `--split-on: 1`; bare `:root` covers the no-attribute default. */
   @media (max-width: 767px) {
-    :root:not([data-theme="light"]) {
+    :root,
+    :root[data-theme] {
       --split-on: 0;
     }
   }

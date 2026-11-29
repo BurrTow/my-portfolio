@@ -65,7 +65,6 @@ function KeyHint({ glyph, label }: { glyph: string; label: string }) {
 export function MapScreen({ onClose }: { onClose: () => void }) {
   const activeTab = useUIStore((s) => s.activeTab);
   const setActiveTab = useUIStore((s) => s.setActiveTab);
-  const mapBackdrop = usePerfStore((s) => s.mapBackdrop);
   const tier = usePerfStore((s) => s.tier);
   const [selected, setSelected] = useState<TabId>(activeTab);
   const [closing, setClosing] = useState(false);
@@ -181,10 +180,6 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
     },
     [onClose],
   );
-
-  // Low tier keeps the same component and drops only the backdrop, so the
-  // list is never a different, lesser screen — it is this screen, full width.
-  const showBackdrop = mapBackdrop;
 
   /**
    * Confirming sets the tab, which is what the existing wipe listens to. The
@@ -315,35 +310,19 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 md:gap-4 lg:flex-row">
-        {/* Sidebar — primary control, always present */}
-        {/* Without a backdrop the list is the whole screen, not a column with
-            dead space beside it. Below md it sits under the map, because the
-            map is what needs the height. */}
-        <div
-          className={`flex flex-col gap-3 ${
-            showBackdrop ? "order-2 shrink-0 md:order-none lg:w-72" : "w-full"
-          }`}
-        >
-          {/* With a backdrop the list is a swipeable strip below md, so five
-              entries cost one row instead of five. Without one it is the only
-              control on the screen and stays a full list. */}
+        {/* Sidebar — primary control, always present. Below md it sits under
+            the map, because the map is what needs the height. */}
+        <div className="order-2 flex shrink-0 flex-col gap-3 md:order-none lg:w-72">
+          {/* A swipeable strip below md, so five entries cost one row instead
+              of five. */}
           {/* rail: the same icon/divider tokens as the nav rail, so the two
               lists match. -m-1 p-1 leaves room for the focus ring, which the
               swipe strip's overflow would otherwise clip. */}
-          <ul
-            className={`rail -m-1 flex gap-[var(--tab-gap)] p-1 ${
-              showBackdrop
-                ? "overflow-x-auto md:flex-col md:overflow-x-visible"
-                : "flex-col"
-            }`}
-          >
+          <ul className="rail -m-1 flex gap-[var(--tab-gap)] overflow-x-auto p-1 md:flex-col md:overflow-x-visible">
             {MAP_PINS.map((pin) => {
               const isSel = pin.id === selected;
               return (
-                <li
-                  key={pin.id}
-                  className={showBackdrop ? "shrink-0 md:shrink" : ""}
-                >
+                <li key={pin.id} className="shrink-0 md:shrink">
                   <button
                     onClick={() => choose(pin.id)}
                     // Guarded exactly as the pins are: a touch tap fires the
@@ -393,9 +372,8 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
           <MapDetail selected={selected} />
         </div>
 
-        {/* Backdrop + pins */}
-        {showBackdrop && (
-          <div
+        {/* Backdrop + pins: rendered on every tier. */}
+        <div
             onPointerEnter={(e) => {
               if (parallax)
                 rectRef.current = e.currentTarget.getBoundingClientRect();
@@ -504,12 +482,11 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
                 })}
               </CityscapeBackdrop>
             </motion.div>
-            {/* The split's hard diagonal on the map's left edge.
-                Pins sit clear of it (the cut reaches ~14% of the width at the
+            {/* The split's hard diagonal on the map's left edge, md and up
+                (index.css turns it off on phones). Pins sit clear of it (the cut reaches ~14% of the width at the
                 very bottom), and it never takes a pointer event. */}
             <div aria-hidden className="split-wedge" />
           </div>
-        )}
       </div>
 
       {/* Bottom HUD */}

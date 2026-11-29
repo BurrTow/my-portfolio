@@ -13,20 +13,28 @@ import { usePerfStore, type PerfTier } from "@/store/usePerfStore";
  *   high — 8+ cores and (8GB+ RAM or unreported) on a non-mobile viewport
  *   mid  — 4+ cores, or a capable phone
  *   low  — anything less, or a small screen with few cores
+ *   missing or invalid values — mid
  */
 export function detectTier(): PerfTier {
   if (typeof navigator === "undefined") return "mid";
 
-  const cores = navigator.hardwareConcurrency ?? 0;
+  // Privacy tools block or randomise both values, so anything that is not a
+  // positive finite number counts as missing.
+  const rawCores = navigator.hardwareConcurrency;
+  const cores = Number.isFinite(rawCores) && rawCores > 0 ? rawCores : 0;
   // Non-standard, Chromium-only; undefined elsewhere, so absence is not a fail.
-  const memory = (navigator as { deviceMemory?: number }).deviceMemory;
+  const rawMemory = (navigator as { deviceMemory?: number }).deviceMemory;
+  const memory =
+    typeof rawMemory === "number" && Number.isFinite(rawMemory) && rawMemory > 0
+      ? rawMemory
+      : undefined;
   const coarsePointer =
     typeof window !== "undefined" &&
     window.matchMedia?.("(pointer: coarse)").matches;
   const smallScreen = typeof window !== "undefined" && window.innerWidth < 768;
   const isMobile = coarsePointer && smallScreen;
 
-  if (cores === 0) return isMobile ? "low" : "mid"; // no signal: stay cautious
+  if (cores === 0) return "mid"; // no usable signal
   if (cores <= 2 || (memory !== undefined && memory <= 2)) return "low";
   if (cores >= 8 && (memory === undefined || memory >= 8) && !isMobile) {
     return "high";
