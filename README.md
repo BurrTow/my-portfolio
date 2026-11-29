@@ -1,6 +1,6 @@
 # Portfolio
 
-A personal portfolio built as a Persona 3 Reload–styled menu interface: a title
+A personal portfolio built as a Persona-inspired menu interface: a title
 screen, a map you pick a destination from, and five content tabs behind it.
 
 Everything on the site is driven by typed data files — there is no CMS and no
