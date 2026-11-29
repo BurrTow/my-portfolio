@@ -107,8 +107,14 @@ In dev, a check compares the two on load and on every theme change and logs a
 Each transition is deliberately distinct:
 
 - **`SliceTransition`** — diagonal clip-path reveal, for tab-to-tab content
-  swaps. Dark swaps to `darkSliceVariants`: a 100ms fade-out, then a quick
-  pop in at the wipe's cover point.
+  swaps. Dark, per tab change: travel from the map uses `darkSliceVariants`
+  (a 100ms fade-out, then a pop in at the slash's cover point); a nav change
+  is the SPLIT — [`playDarkSplit`](../src/components/transitions/darkSplit.ts)
+  slides two inert snapshots of the outgoing page apart (top left, bottom
+  right, a red line on the angled seam) while the new page pops in under
+  them; the low tier crossfades instead. Travel is told apart from a nav
+  change by [`isTravel`](../src/components/transitions/tabChangeKind.ts):
+  the map was open when the tab changed.
 - **`MaskWipe`** — skewed panels sweeping across, triggered by `navSeq`. It
   owns the trigger and container and reads the theme once per wipe; the
   visuals are [`LightWipe`](../src/components/transitions/LightWipe.tsx) (six
@@ -116,13 +122,18 @@ Each transition is deliberately distinct:
   [`DarkWipe`](../src/components/transitions/DarkWipe.tsx) (a red and a
   near-black panel with a thin white leading edge that slam across 70ms apart
   and leave at once, never holding full cover; the red one alone on the low
-  tier). Dark timing lives in
+  tier). In dark it plays for travel only. Dark timing lives in
   [`theme/darkMotion.ts`](../src/theme/darkMotion.ts). Reduced motion renders nothing.
   Transform only, never clip-path: it spans the viewport, and clip-path is
   paint.
 - **`mapScreenVariants`** — scale + fade. The map is a dialog opening *on top of*
   the page, not a content swap in the same slot, so it reads differently from
-  tab navigation.
+  tab navigation. Dark replaces it with the SPIN: the map draws its own copy
+  of `BackgroundFX` behind its UI
+  ([`DarkMapBackdrop`](../src/features/map/DarkMapBackdrop.tsx)) and turns it
+  105° from the page composition to the map's, then back on Close or Esc;
+  travel snaps it back under the slash instead. The real page background
+  never moves.
 
 ## Map interaction
 

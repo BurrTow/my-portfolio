@@ -1,5 +1,5 @@
 import type { Variants } from "framer-motion";
-import { MASK_DURATION, MASK_TIMES } from "@/theme/motion";
+import { MASK_DURATION, MASK_TIMES, mapScreenVariants } from "@/theme/motion";
 import { MOTION_TOKENS } from "@/theme/motionTokens";
 
 /**
@@ -44,4 +44,69 @@ export const darkSliceVariants: Variants = {
     scale: 0.98,
     transition: { duration: EXIT, ease: "easeIn" },
   },
+};
+
+/**
+ * Nav tab change: the SPLIT. playDarkSplit draws the outgoing page as two
+ * static halves that slide apart, so the real outgoing content leaves at once
+ * and the new page pops in underneath, readable by ~300ms. Travel keeps the
+ * slash above.
+ */
+export const DARK_SPLIT_SEC = 0.28;
+export const DARK_SPLIT_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
+/** Seam tilt, rising to the right. */
+export const DARK_SPLIT_ANGLE_DEG = 5;
+
+export const darkSplitVariants: Variants = {
+  initial: { opacity: 0.6, scale: 0.98 },
+  enter: {
+    opacity: 1,
+    scale: 1,
+    transition: {
+      duration: 0.2,
+      ease: MOTION_TOKENS.dark.ease,
+      opacity: { duration: 0.2, ease: "easeOut" },
+    },
+  },
+  exit: { opacity: 0, transition: { duration: 0 } },
+};
+
+/** Nav tab change on the low tier: a ~150ms crossfade instead of the split. */
+export const darkFadeVariants: Variants = {
+  initial: { opacity: 0 },
+  enter: { opacity: 1, transition: { duration: 0.08, ease: "easeOut" } },
+  exit: { opacity: 0, transition: { duration: 0.07, ease: "easeIn" } },
+};
+
+/**
+ * Map open/close: the SPIN. In dark the map draws its own copy of the page
+ * background (DarkMapBackdrop) and turns it from the page composition (0deg)
+ * to the map's (DARK_SPIN_DEG), and back on Close or Esc. Travel snaps it back
+ * under the slash instead, so there is never a double transition.
+ */
+export const DARK_SPIN_SEC = 0.5;
+export const DARK_SPIN_DEG = 105;
+export const DARK_SPIN_SCALE = 1.15;
+export const DARK_SPIN_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
+/** Low tier: a quick fade through near-black instead of the spin. */
+export const DARK_SPIN_FADE_SEC = 0.15;
+
+/**
+ * Map overlay, dark. Opaque from the first frame: the spin must never run
+ * under a translucent full-viewport layer (docs/performance.md). On Close it
+ * fades only once the reverse spin has settled; travel is light's fade.
+ */
+export const darkMapScreenVariants: Variants = {
+  initial: { opacity: 1 },
+  enter: { opacity: 1 },
+  travel: mapScreenVariants.travel,
+  // custom: whether this is the low tier, whose crossfade is shorter.
+  exit: (low: boolean) => ({
+    opacity: 0,
+    transition: {
+      delay: low ? DARK_SPIN_FADE_SEC : DARK_SPIN_SEC,
+      duration: 0.08,
+      ease: "easeIn",
+    },
+  }),
 };

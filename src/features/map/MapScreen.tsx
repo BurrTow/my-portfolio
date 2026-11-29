@@ -23,6 +23,9 @@ import {
 import { MapDetail } from "@/features/map/MapDetail";
 import { TabIcon } from "@/components/ui/TabIcon";
 import { mapScreenVariants } from "@/theme/motion";
+import { darkMapScreenVariants } from "@/theme/darkMotion";
+import { useThemeStore } from "@/store/useThemeStore";
+import { DarkMapBackdrop } from "@/features/map/DarkMapBackdrop";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /** How far the map zooms toward the chosen pin before handing over. */
@@ -72,6 +75,9 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
   const [travelId, setTravelId] = useState<TabId | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
+  // Theme saved at open: dark gets the background spin (DarkMapBackdrop),
+  // light keeps mapScreenVariants untouched.
+  const [dark] = useState(() => useThemeStore.getState().theme === "dark");
 
   // Mouse-first: a fine pointer gets hover affordances and click-to-travel.
   // Touch keeps select-then-confirm, because there is no hover to preview with.
@@ -275,7 +281,8 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
       {...(reducedMotion
         ? {}
         : {
-            variants: mapScreenVariants,
+            variants: dark ? darkMapScreenVariants : mapScreenVariants,
+            custom: dark ? tier === "low" : undefined,
             initial: "initial" as const,
             animate: traveling
               ? ("travel" as const)
@@ -288,8 +295,13 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
       // so the column is never measured against a height the screen lost.
       className={`fixed inset-0 z-30 flex h-screen flex-col overflow-hidden bg-p3-black p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] supports-[height:100dvh]:h-dvh sm:p-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] ${
         transitioning ? "pointer-events-none" : ""
-      }`}
+      } ${dark ? `map-screen ${closing ? "is-closing" : ""}` : ""}`}
     >
+      {dark && (
+        <DarkMapBackdrop
+          phase={traveling ? "travel" : closing ? "close" : "open"}
+        />
+      )}
       <div className="mb-3 flex shrink-0 items-start justify-between gap-4 md:mb-4">
         <div>
           <h2 className="-skew-x-6 font-display text-xl font-bold text-p3-white md:text-2xl">

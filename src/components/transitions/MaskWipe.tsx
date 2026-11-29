@@ -5,6 +5,7 @@ import { usePerfStore } from "@/store/usePerfStore";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { LightWipe } from "@/components/transitions/LightWipe";
 import { DarkWipe } from "@/components/transitions/DarkWipe";
+import { isTravel } from "@/components/transitions/tabChangeKind";
 
 /**
  * Persona-style bar sweep played over a tab change: slanted bars rush across,
@@ -15,7 +16,9 @@ import { DarkWipe } from "@/components/transitions/DarkWipe";
  * so the sweep stays cheap even with the background animation running.
  *
  * This component owns the trigger and the container; the visuals are
- * LightWipe (frozen reference) or DarkWipe, picked once per wipe.
+ * LightWipe (frozen reference) or DarkWipe, picked once per wipe. Dark draws
+ * panels only for travel from the map; a dark nav change is SliceTransition's
+ * split instead.
  */
 export function MaskWipe() {
   const navSeq = useUIStore((s) => s.navSeq);
@@ -23,7 +26,7 @@ export function MaskWipe() {
   const [sweep, setSweep] = useState(0);
   // Theme and tier as they were when this wipe started, so a toggle
   // mid-flight cannot swap the visuals.
-  const [style, setStyle] = useState({ dark: false, low: false });
+  const [style, setStyle] = useState({ dark: false, low: false, travel: false });
   // Compare against the last sequence rather than guarding on "first run":
   // under StrictMode the effect is invoked twice on mount, and a boolean guard
   // would burn itself on the first pass and fire a spurious sweep on the
@@ -37,6 +40,7 @@ export function MaskWipe() {
     setStyle({
       dark: useThemeStore.getState().theme === "dark",
       low: usePerfStore.getState().tier === "low",
+      travel: isTravel(),
     });
     setSweep((n) => n + 1);
   }, [navSeq]);
@@ -50,7 +54,11 @@ export function MaskWipe() {
     >
       {/* Remounting on each sweep replays the one-shot keyframes. */}
       <div key={sweep} className="absolute inset-0">
-        {style.dark ? <DarkWipe low={style.low} /> : <LightWipe />}
+        {!style.dark ? (
+          <LightWipe />
+        ) : style.travel ? (
+          <DarkWipe low={style.low} />
+        ) : null}
       </div>
     </div>
   );
