@@ -65,6 +65,33 @@ dynamic import when the carousel first mounts, for direction-aware slides and
 a drag that follows the finger. It is the only GSAP in the codebase and it is
 not in the entry chunk — see [ADR 0007](adr/0007-gsap-in-the-demo-carousel.md).
 
+### Motion tokens
+
+Each theme has its own feel; what animates and when stays the same. Light
+(Persona 3) uses a soft ease-out with no overshoot, 0.2 / 0.3 / 0.45s. Dark
+(Persona 5) uses a quick start with a slight overshoot, 0.15 / 0.22 / 0.35s,
+and swings cards to -1.5° and back to level as they lift on hover.
+
+The values live in two places, **which must change together**:
+
+- [`theme/motionTokens.ts`](../src/theme/motionTokens.ts): `useMotionTokens()`
+  returns `{ ease, spring, duration }` for Framer Motion, from the theme store.
+  Reduced motion gets zero durations.
+- [`index.css`](../src/index.css): `--motion-ease`, `--motion-ease-exit`, `--motion-fast`,
+  `--motion-base`, `--motion-slow` per theme, read by the CSS hovers (cards,
+  nav tabs, buttons). Card lift sizes (`--card-lift`, `--card-scale`)
+  and the dark `card-tilt` keyframes exist only here.
+
+`ease` is for entering a state (hover-in, focus-in) and may overshoot;
+`easeExit` / `--motion-ease-exit` is for returning to rest and never does, so
+nothing tips past its rest value (a scaleX fill below 0 mirrors to the wrong
+side). CSS puts the enter curve on the `:hover` / `:focus-visible` rule and the
+exit curve on the base rule, because a transition uses the curve of the state
+it is moving to.
+
+In dev, a check compares the two on load and on every theme change and logs a
+`console.warn` on a mismatch. It is stripped from production builds.
+
 Each transition is deliberately distinct:
 
 - **`SliceTransition`** — diagonal clip-path reveal, for tab-to-tab content swaps.

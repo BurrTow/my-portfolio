@@ -1,10 +1,12 @@
 import type { Transition, Variants } from "framer-motion";
+import type { MotionTokens } from "@/theme/motionTokens";
 
 /**
  * Central motion presets for the whole app. Every transition/tab/card
  * animation pulls from here so easing and timing stay consistent — tune the
  * feel once, not per-component. Persona UI reads as crisp and fast, so we
  * lean on short durations and snap/blade easings rather than spring bounce.
+ * Per-theme easing and durations live in motionTokens.ts.
  */
 
 /** Raw curves, exported so keyframe animations can reuse the same easing. */
@@ -33,7 +35,7 @@ export const sliceVariants: Variants = {
     clipPath: "polygon(0 0, 0 0, -30% 100%, -30% 100%)",
     opacity: 0,
   },
-  // easeOut, not the shared BLADE curve: a reveal begins at zero area, so an
+  // Ease-out, not the shared BLADE curve: a reveal begins at zero area, so an
   // ease-in-out spends its slow opening on an empty panel. Front-loading it
   // means the content is already mostly there by the time the eye lands.
   // The resting shape is inflated 2% past every edge. The clip does not
@@ -42,15 +44,16 @@ export const sliceVariants: Variants = {
   // it. The card hover grows its frame ~4.7px and the left column sits exactly
   // on the old 0% boundary, which cut that border clean off. The right edge
   // keeps its 30-point slant (132 -> 102), so the diagonal reads the same.
-  enter: {
+  // Timing from the theme's motion tokens, passed as `custom`.
+  enter: (t: MotionTokens) => ({
     clipPath: "polygon(-2% -2%, 132% -2%, 102% 102%, -2% 102%)",
     opacity: 1,
     transition: {
-      duration: 0.32,
-      ease: "easeOut",
+      duration: t.duration.base,
+      ease: t.ease,
       opacity: { duration: 0.12 },
     },
-  },
+  }),
   // Near-instant. AnimatePresence in "wait" mode holds the incoming panel
   // until this finishes, so any real exit duration is a window where the old
   // content has gone and the new one has not arrived — a visible blank. The

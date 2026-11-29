@@ -11,8 +11,9 @@ interface CardProps extends ComponentPropsWithoutRef<"div"> {
  * Shared hoverable/tappable surface for project, cert, and repo cards.
  *
  * The hover lift (`.card-pop`, index.css) scales the whole card so frame,
- * image, and text move as one. It is gated to hover-capable fine pointers and
- * to no-preference motion in CSS, so touch and reduced-motion get none.
+ * image, and text move as one. Hover is gated to fine pointers and keyboard
+ * focus-visible gets the same lift (no tilt); reduced motion gets none.
+ * The press-down (scale 0.98) runs on the fast motion token.
  *
  * Two nested elements rather than one: `.notched` sets `position: relative`
  * itself, so putting it on the absolutely-positioned layer silently collapses
@@ -26,7 +27,7 @@ export function Card({ children, className = "", pop = true, ...props }: CardPro
       {...props}
     >
       <span aria-hidden className="absolute inset-0">
-        <span className={`${pop ? "card-slash" : ""} notched block h-full w-full origin-center transition-transform duration-150 ease-out [--fill:theme(colors.p3-black.panel)] group-hover:[--edge:theme(colors.p3-red.DEFAULT)] group-hover:[--fill:theme(colors.p3-black.raised)] group-active:scale-[0.98]`} />
+        <span className={`${pop ? "card-slash" : ""} notched block h-full w-full origin-center transition-transform duration-[var(--motion-fast)] ease-[var(--motion-ease-exit)] [--fill:theme(colors.p3-black.panel)] group-hover:[--edge:theme(colors.p3-red.DEFAULT)] group-hover:[--fill:theme(colors.p3-black.raised)] group-active:scale-[0.98] group-active:ease-[var(--motion-ease)]`} />
       </span>
       <div className="relative p-5">{children}</div>
     </div>

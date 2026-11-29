@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import type { ReactNode } from "react";
 import { sliceVariants } from "@/theme/motion";
+import { useMotionTokens } from "@/theme/motionTokens";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /**
@@ -15,6 +16,7 @@ export function SliceTransition({
   children: ReactNode;
 }) {
   const reducedMotion = usePrefersReducedMotion();
+  const tokens = useMotionTokens();
 
   if (reducedMotion) {
     return <div key={id}>{children}</div>;
@@ -28,6 +30,7 @@ export function SliceTransition({
         animate="enter"
         exit="exit"
         variants={sliceVariants}
+        custom={tokens}
       >
         {children}
       </motion.div>
