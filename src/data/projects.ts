@@ -87,49 +87,49 @@ export const projects: Project[] = [
       type: "images",
       images: [
         {
-          src: "/demos/gastok/01-main-page.webp",
+          src: "/demos/gastok/01-your-data-stays-yours.webp",
+          alt: "Gastok privacy screen",
+          caption: "Privacy screen: your data stays yours",
+        },
+        {
+          src: "/demos/gastok/02-main-page.webp",
           alt: "Gastok home screen with voice and text entry",
           caption: "Home screen with quick voice and text expense entry",
         },
         {
-          src: "/demos/gastok/02-listening.webp",
+          src: "/demos/gastok/03-listening.webp",
           alt: "Gastok listening screen with the microphone active",
           caption: "Voice input listening for an expense in English, Tagalog or Bisaya",
         },
         {
-          src: "/demos/gastok/03-transcribing.webp",
+          src: "/demos/gastok/04-transcribing.webp",
           alt: "Gastok showing spoken words transcribed to text",
           caption: "Speech transcribed to text before the AI reads it",
         },
         {
-          src: "/demos/gastok/04-item-confirmation.webp",
+          src: "/demos/gastok/05-item-confirmation.webp",
           alt: "Gastok list of detected items awaiting confirmation",
           caption: "Detected items shown for confirmation before saving",
         },
         {
-          src: "/demos/gastok/05-price-confirmation.webp",
+          src: "/demos/gastok/06-price-confirmation.webp",
           alt: "Gastok price confirmation screen with editable amounts",
           caption: "Prices checked and edited before the expense is logged",
         },
         {
-          src: "/demos/gastok/06-history-transactions.webp",
-          alt: "Gastok transaction history list",
-          caption: "Transaction history of every logged expense",
-        },
-        {
-          src: "/demos/gastok/07-history-insights.webp",
-          alt: "Gastok spending insights view",
-          caption: "Spending insights drawn from the transaction history",
-        },
-        {
-          src: "/demos/gastok/08-synced.webp",
+          src: "/demos/gastok/07-synced.webp",
           alt: "Gastok confirmation that expenses are synced",
           caption: "Expenses synced once they're saved",
         },
         {
-          src: "/demos/gastok/09-your-data-stays-yours.webp",
-          alt: "Gastok privacy screen",
-          caption: "Privacy screen: your data stays yours",
+          src: "/demos/gastok/08-history-transactions.webp",
+          alt: "Gastok transaction history list",
+          caption: "Transaction history of every logged expense",
+        },
+        {
+          src: "/demos/gastok/09-history-insights.webp",
+          alt: "Gastok spending insights view",
+          caption: "Spending insights drawn from the transaction history",
         },
       ],
     },
