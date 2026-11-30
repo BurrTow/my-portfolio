@@ -1,31 +1,24 @@
 import type { Variants } from "framer-motion";
-import { MASK_DURATION, MASK_TIMES, mapScreenVariants } from "@/theme/motion";
 import { MOTION_TOKENS } from "@/theme/motionTokens";
 
 /**
- * Dark-only (Persona 5) tab-change timing: DarkWipe's panels and the tab
- * content's dark variants. Light reads none of this (CLAUDE.md, theme
- * separation).
- *
- * Rhythm, measured from a Persona 5 menu: old content leaves in ~100ms, each
- * panel slams across in under ~120ms with a hard stop, layers ~70ms apart,
- * new content readable by ~300ms while the last panel is still leaving, and
- * never a full-screen hold. Timeline (s): red in 0.081-0.161, black in
- * 0.151-0.231, content pops in from 0.231, black gone by 0.331.
+ * Dark-only (Persona 5) transition timing: the starburst spin for the map
+ * (darkSpin.ts), the whole-screen split for nav tab changes (darkSplit.ts),
+ * and the tab content's dark variants. Light reads none of this (CLAUDE.md,
+ * theme separation).
  */
 
-/** The shared cover point (0.231s), so dark lands where light does. */
-export const DARK_COVER = MASK_DURATION * MASK_TIMES[1];
-export const DARK_SWEEP_IN = 0.08;
-export const DARK_SWEEP_OUT = 0.1;
-export const DARK_STAGGER = 0.07;
-/** Hard stop, no overshoot; on the way out it starts at full speed, so a
- * panel never rests at the cover point. */
-export const DARK_SLAM: [number, number, number, number] = [0.05, 0.9, 0.1, 1];
+/**
+ * The SPIN, for map open (clockwise), close and travel (counter-clockwise).
+ * Its layers and timeline live in darkSpin.ts; the scene swaps at
+ * DARK_SPIN_SWAP, during the burst's impact hold, and the incoming view is
+ * readable by ~350ms.
+ */
+export const DARK_SPIN_SWAP = 0.2;
 
 const EXIT = 0.1;
 
-/** Tab content: quick fade-and-shrink out, then a pop in at the cover point. */
+/** Travel from the map: the destination pops in at the spin's swap. */
 export const darkSliceVariants: Variants = {
   initial: { opacity: 0, scale: 0.97 },
   enter: {
@@ -33,10 +26,10 @@ export const darkSliceVariants: Variants = {
     scale: 1,
     transition: {
       // AnimatePresence "wait" starts this once the exit has finished.
-      delay: DARK_COVER - EXIT,
+      delay: DARK_SPIN_SWAP - EXIT,
       duration: 0.15,
       ease: MOTION_TOKENS.dark.ease,
-      opacity: { delay: DARK_COVER - EXIT, duration: 0.1, ease: "easeOut" },
+      opacity: { delay: DARK_SPIN_SWAP - EXIT, duration: 0.1, ease: "easeOut" },
     },
   },
   exit: {
@@ -47,15 +40,16 @@ export const darkSliceVariants: Variants = {
 };
 
 /**
- * Nav tab change: the SPLIT. playDarkSplit draws the outgoing page as two
+ * Nav tab change: the SPLIT. darkSplit.ts draws the whole old screen as two
  * static halves that slide apart, so the real outgoing content leaves at once
- * and the new page pops in underneath, readable by ~300ms. Travel keeps the
- * slash above.
+ * and the new page pops in underneath, readable by ~300ms.
  */
 export const DARK_SPLIT_SEC = 0.28;
 export const DARK_SPLIT_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
 /** Seam tilt, rising to the right. */
 export const DARK_SPLIT_ANGLE_DEG = 5;
+/** Low tier: the old screen's copy fades out over the new one instead. */
+export const DARK_SPLIT_FADE_SEC = 0.15;
 
 export const darkSplitVariants: Variants = {
   initial: { opacity: 0.6, scale: 0.98 },
@@ -71,42 +65,45 @@ export const darkSplitVariants: Variants = {
   exit: { opacity: 0, transition: { duration: 0 } },
 };
 
-/** Nav tab change on the low tier: a ~150ms crossfade instead of the split. */
-export const darkFadeVariants: Variants = {
-  initial: { opacity: 0 },
-  enter: { opacity: 1, transition: { duration: 0.08, ease: "easeOut" } },
-  exit: { opacity: 0, transition: { duration: 0.07, ease: "easeIn" } },
+/**
+ * Nav tab change on the low tier: the content swaps at once, under the old
+ * screen's fading copy, so nothing animates beneath that translucent layer
+ * (docs/performance.md).
+ */
+export const darkCutVariants: Variants = {
+  initial: { opacity: 1 },
+  enter: { opacity: 1 },
+  exit: { opacity: 0, transition: { duration: 0 } },
 };
 
 /**
- * Map open/close: the SPIN. In dark the map draws its own copy of the page
- * background (DarkMapBackdrop) and turns it from the page composition (0deg)
- * to the map's (DARK_SPIN_DEG), and back on Close or Esc. Travel snaps it back
- * under the slash instead, so there is never a double transition.
+ * Map overlay, dark. custom: { low, instantOpen }. With the spin, the overlay
+ * itself just switches on at the swap (its parts assemble in a stagger,
+ * assembleMapUI) and switches off at the swap on the way out, after its parts
+ * have left. The low tier has no spin and crossfades in ~150ms; a map opened
+ * by page load appears at once. The overlay's fade runs over the page while
+ * mapOpen is still true, so BackgroundFX is frozen under it
+ * (docs/performance.md).
  */
-export const DARK_SPIN_SEC = 0.5;
-export const DARK_SPIN_DEG = 105;
-export const DARK_SPIN_SCALE = 1.15;
-export const DARK_SPIN_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
-/** Low tier: a quick fade through near-black instead of the spin. */
-export const DARK_SPIN_FADE_SEC = 0.15;
+const LOW_FADE = 0.15;
+type DarkMapCustom = { low: boolean; instantOpen: boolean };
+const leave = ({ low }: DarkMapCustom) => ({
+  opacity: 0,
+  transition: low
+    ? { duration: LOW_FADE, ease: "easeOut" as const }
+    : { delay: DARK_SPIN_SWAP - 0.03, duration: 0.04, ease: "easeIn" as const },
+});
 
-/**
- * Map overlay, dark. Opaque from the first frame: the spin must never run
- * under a translucent full-viewport layer (docs/performance.md). On Close it
- * fades only once the reverse spin has settled; travel is light's fade.
- */
 export const darkMapScreenVariants: Variants = {
-  initial: { opacity: 1 },
-  enter: { opacity: 1 },
-  travel: mapScreenVariants.travel,
-  // custom: whether this is the low tier, whose crossfade is shorter.
-  exit: (low: boolean) => ({
-    opacity: 0,
-    transition: {
-      delay: low ? DARK_SPIN_FADE_SEC : DARK_SPIN_SEC,
-      duration: 0.08,
-      ease: "easeIn",
-    },
+  initial: { opacity: 0 },
+  enter: ({ low, instantOpen }: DarkMapCustom) => ({
+    opacity: 1,
+    transition: instantOpen
+      ? { duration: 0 }
+      : low
+        ? { duration: LOW_FADE, ease: "easeOut" as const }
+        : { delay: DARK_SPIN_SWAP - 0.02, duration: 0.03, ease: "easeOut" as const },
   }),
+  travel: leave,
+  exit: leave,
 };

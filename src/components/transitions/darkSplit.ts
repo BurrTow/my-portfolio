@@ -1,82 +1,127 @@
 import { animate } from "framer-motion";
+import { useUIStore } from "@/store/useUIStore";
+import { useThemeStore } from "@/store/useThemeStore";
+import { usePerfStore } from "@/store/usePerfStore";
+import { isTravel } from "@/components/transitions/tabChangeKind";
 import {
   DARK_SPLIT_ANGLE_DEG,
   DARK_SPLIT_EASE,
+  DARK_SPLIT_FADE_SEC,
   DARK_SPLIT_SEC,
 } from "@/theme/darkMotion";
 
 const RED = "#D6001C";
+const NEAR_BLACK = "#0E0E10";
 const LINE_PX = 3;
 
 /**
- * Dark nav tab change: draws the outgoing content `el` as two inert DOM
- * snapshots, cut along an angled seam through the middle of its visible part,
- * and slides the top one left and the bottom one right over the new page.
- *
- * Snapshots, not a second React render: a second mount would reset tab state
- * (an open project) and replay every entrance animation. They sit in a
- * fixed, clipped layer under the nav (z-20) and header buttons, so the real
- * tree, scroll height and scrollbars never change. Each half is only
- * viewport-tall, so the moving layers stay small. Removes itself when done.
+ * Inert copy of the whole screen as it is right now: nav rail with the old
+ * active tab, header buttons, background slab, content at its scroll offset.
+ * Media becomes a dark placeholder of the same size (nothing reloads or plays
+ * twice), the stripe drift is frozen where it is, and ids are stripped.
  */
-export function playDarkSplit(el: HTMLElement) {
-  const r = el.getBoundingClientRect();
-  const vh = window.innerHeight;
-  const top = Math.max(r.top, 0);
-  const bottom = Math.min(r.bottom, vh);
-  if (bottom <= top) return; // nothing of it on screen
+function copyScreen(root: HTMLElement) {
+  const copy = root.cloneNode(true) as HTMLElement;
 
-  // Seam in viewport coordinates, rising to the right.
-  const mid = (top + bottom) / 2;
-  const rise = (r.width * Math.tan((DARK_SPLIT_ANGLE_DEG * Math.PI) / 180)) / 2;
-  const yL = mid + rise;
-  const yR = mid - rise;
+  const media = root.querySelectorAll<HTMLElement>("iframe, video");
+  copy.querySelectorAll<HTMLElement>("iframe, video").forEach((el, i) => {
+    const r = media[i].getBoundingClientRect();
+    const box = document.createElement("div");
+    box.className = el.className;
+    box.style.cssText = `display:${getComputedStyle(media[i]).display === "inline" ? "inline-block" : "block"};width:${r.width}px;height:${r.height}px;background:${NEAR_BLACK}`;
+    el.replaceWith(box);
+  });
+
+  const drift = root.querySelectorAll<HTMLElement>(".animate-stripe-drift");
+  copy.querySelectorAll<HTMLElement>(".animate-stripe-drift").forEach((el, i) => {
+    el.style.transform = getComputedStyle(drift[i]).transform;
+    el.classList.remove("animate-stripe-drift");
+  });
+
+  copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+  copy.removeAttribute("id");
+  // In-flow content sits at the page's scroll offset; fixed parts (nav,
+  // buttons, background) resolve against the half, which is the viewport.
+  copy.style.cssText = `position:absolute;top:${-window.scrollY}px;left:${-window.scrollX}px;width:${document.documentElement.clientWidth}px;margin:0`;
+  return copy;
+}
+
+/**
+ * Dark nav tab change, whole screen: the old screen's copy is cut along an
+ * angled seam through the middle of the viewport, and the top half slides
+ * left, the bottom half right, revealing the real new screen underneath.
+ * Low tier fades the single copy out instead.
+ *
+ * The copy sits in a fixed, clipped layer above everything (z-50), so the
+ * real tree, scroll height and scrollbars never change. Removes itself when
+ * done.
+ */
+function play(root: HTMLElement, low: boolean) {
+  const vw = document.documentElement.clientWidth;
+  const vh = window.innerHeight;
 
   const layer = document.createElement("div");
   layer.setAttribute("aria-hidden", "true");
   layer.inert = true;
   layer.style.cssText =
-    "position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none";
+    "position:fixed;inset:0;z-index:50;overflow:hidden;pointer-events:none";
   document.body.append(layer);
 
-  // Each half travels until it is fully off screen (about the content width on
-  // a phone, more where the column sits in the middle of a wide screen).
+  // A transform from the start makes each half the containing block for the
+  // copy's fixed parts, so they never jump when the slide begins.
+  const half = (clip: string) => {
+    const el = document.createElement("div");
+    el.style.cssText = `position:absolute;inset:0;overflow:hidden;isolation:isolate;transform:translateX(0);clip-path:${clip}`;
+    el.append(copyScreen(root));
+    layer.append(el);
+    return el;
+  };
+
+  if (low) {
+    const el = half("none");
+    animate(el, { opacity: 0 }, { duration: DARK_SPLIT_FADE_SEC, ease: "easeOut" }).then(
+      () => layer.remove(),
+    );
+    return;
+  }
+
+  // Seam through the viewport's middle, rising to the right.
+  const rise = (vw * Math.tan((DARK_SPLIT_ANGLE_DEG * Math.PI) / 180)) / 2;
+  const yL = vh / 2 + rise;
+  const yR = vh / 2 - rise;
   const halves = [
     {
-      x: -r.right,
+      x: -vw,
       clip: `polygon(0 0, 100% 0, 100% ${yR}px, 0 ${yL}px)`,
       line: `polygon(0 ${yL - LINE_PX}px, 100% ${yR - LINE_PX}px, 100% ${yR}px, 0 ${yL}px)`,
     },
     {
-      x: window.innerWidth - r.left,
+      x: vw,
       clip: `polygon(0 ${yL}px, 100% ${yR}px, 100% 100%, 0 100%)`,
       line: `polygon(0 ${yL}px, 100% ${yR}px, 100% ${yR + LINE_PX}px, 0 ${yL + LINE_PX}px)`,
     },
   ];
 
   const runs = halves.map(({ x, clip, line }) => {
-    const half = document.createElement("div");
-    half.style.cssText = `position:absolute;top:0;left:${r.left}px;width:${r.width}px;height:${vh}px;overflow:hidden;clip-path:${clip}`;
-
-    const copy = el.cloneNode(true) as HTMLElement;
-    // Inert copy: no duplicate ids for aria lookups, and no reloading frame
-    // (a cloned iframe would paint blank white while it loads).
-    copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
-    copy.querySelectorAll("iframe").forEach((f) => {
-      f.removeAttribute("src");
-      f.style.visibility = "hidden";
-    });
-    // The original may already carry the exit's inline styles.
-    copy.style.cssText += `;position:absolute;top:${r.top}px;left:0;width:${r.width}px;margin:0;opacity:1;transform:none`;
-
+    const el = half(clip);
     // Red edge along the seam, inside this half's clip.
     const edge = document.createElement("div");
-    edge.style.cssText = `position:absolute;inset:0;z-index:1;background:${RED};clip-path:${line}`;
-
-    half.append(copy, edge);
-    layer.append(half);
-    return animate(half, { x }, { duration: DARK_SPLIT_SEC, ease: DARK_SPLIT_EASE });
+    edge.style.cssText = `position:absolute;inset:0;z-index:100;background:${RED};clip-path:${line}`;
+    el.append(edge);
+    return animate(el, { x }, { duration: DARK_SPLIT_SEC, ease: DARK_SPLIT_EASE });
   });
-
   Promise.all(runs).then(() => layer.remove());
 }
+
+// Inside setActiveTab, before React re-renders: the DOM still shows the old
+// screen, which is what the copy needs. Read-only on the store. Imported for
+// this side effect by SliceTransition, which pops the new content in.
+const unsubscribe = useUIStore.subscribe((s, prev) => {
+  if (s.activeTab === prev.activeTab || isTravel()) return;
+  if (useThemeStore.getState().theme !== "dark") return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const root = document.getElementById("root");
+  if (root) play(root, usePerfStore.getState().tier === "low");
+});
+// Dev: a hot reload would otherwise add a second listener (two splits).
+import.meta.hot?.dispose(unsubscribe);

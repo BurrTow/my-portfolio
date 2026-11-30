@@ -108,32 +108,50 @@ Each transition is deliberately distinct:
 
 - **`SliceTransition`** — diagonal clip-path reveal, for tab-to-tab content
   swaps. Dark, per tab change: travel from the map uses `darkSliceVariants`
-  (a 100ms fade-out, then a pop in at the slash's cover point); a nav change
-  is the SPLIT — [`playDarkSplit`](../src/components/transitions/darkSplit.ts)
-  slides two inert snapshots of the outgoing page apart (top left, bottom
-  right, a red line on the angled seam) while the new page pops in under
-  them; the low tier crossfades instead. Travel is told apart from a nav
+  (a 100ms fade-out, then a pop in at the spin's swap); a nav change
+  is the SPLIT — [`darkSplit.ts`](../src/components/transitions/darkSplit.ts)
+  copies the whole old screen (nav with the old tab, header buttons,
+  background, content at its scroll offset; media as dark placeholders) the
+  moment the tab is set, before React re-renders, and slides two halves of it
+  apart (top left, bottom right, a red line on the angled seam) while the new
+  page pops in under them; the low tier fades the copy out over an instant
+  swap instead. Travel is told apart from a nav
   change by [`isTravel`](../src/components/transitions/tabChangeKind.ts):
   the map was open when the tab changed.
 - **`MaskWipe`** — skewed panels sweeping across, triggered by `navSeq`. It
   owns the trigger and container and reads the theme once per wipe; the
   visuals are [`LightWipe`](../src/components/transitions/LightWipe.tsx) (six
-  bars, the frozen reference) or
-  [`DarkWipe`](../src/components/transitions/DarkWipe.tsx) (a red and a
-  near-black panel with a thin white leading edge that slam across 70ms apart
-  and leave at once, never holding full cover; the red one alone on the low
-  tier). In dark it plays for travel only. Dark timing lives in
+  bars, the frozen reference) in light, and nothing in dark, which has its
+  own transitions (the split above, the spin below). Dark timing lives in
   [`theme/darkMotion.ts`](../src/theme/darkMotion.ts). Reduced motion renders nothing.
   Transform only, never clip-path: it spans the viewport, and clip-path is
   paint.
 - **`mapScreenVariants`** — scale + fade. The map is a dialog opening *on top of*
   the page, not a content swap in the same slot, so it reads differently from
-  tab navigation. Dark replaces it with the SPIN: the map draws its own copy
-  of `BackgroundFX` behind its UI
-  ([`DarkMapBackdrop`](../src/features/map/DarkMapBackdrop.tsx)) and turns it
-  105° from the page composition to the map's, then back on Close or Esc;
-  travel snaps it back under the slash instead. The real page background
-  never moves.
+  tab navigation. Dark replaces it with the SPIN
+  ([`darkSpin.ts`](../src/components/transitions/darkSpin.ts)), clockwise to
+  open and counter-clockwise to close (Close, Esc) and to travel. An original
+  inline-SVG starburst (uneven crossed blades around an open centre, an
+  off-white frame with a thin near-black edge, a static off-white-to-near-black
+  blade gradient, one red accent) winds back 10°, whips round as it grows,
+  squashes slightly at top speed, holds 25ms at its peak, and leaves. On the
+  high tier an outline echo trails it by 50ms, five framed shards fly out
+  along the spin and four streaks flash at its fastest (11 elements, one
+  layer, ~490ms); the medium tier draws the burst alone. The scene swaps
+  during the hold, at 200ms: the map UI assembles after it (header, the
+  destinations ~27ms apart, the map, the controls bar, readable by ~350ms)
+  or staggers out before it. The spin plays only when the visitor opens the
+  map; page load (intro hand-off, returning visitor) opens it instantly. The
+  background never moves or changes. Low tier crossfades the overlay in
+  ~150ms; reduced motion cuts.
+
+**Brightness limit for dark transitions.** No frame may show a solid
+full-screen colour, a full panel of white or near-white, or a shape covering
+more than ~40% of the viewport, and the largest-coverage moment lasts under
+~80ms. The starburst was sized against this by rasterising it at every frame
+on a desktop and a phone viewport, every layer together: the silhouette never
+covers more than ~26%, and times opacity it peaks at ~17-20% at the swap,
+within 90% of that for ~70-75ms.
 
 ## Map interaction
 

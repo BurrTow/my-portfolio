@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useUIStore } from "@/store/useUIStore";
 import { useThemeStore } from "@/store/useThemeStore";
-import { usePerfStore } from "@/store/usePerfStore";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { LightWipe } from "@/components/transitions/LightWipe";
-import { DarkWipe } from "@/components/transitions/DarkWipe";
-import { isTravel } from "@/components/transitions/tabChangeKind";
 
 /**
  * Persona-style bar sweep played over a tab change: slanted bars rush across,
@@ -16,17 +13,17 @@ import { isTravel } from "@/components/transitions/tabChangeKind";
  * so the sweep stays cheap even with the background animation running.
  *
  * This component owns the trigger and the container; the visuals are
- * LightWipe (frozen reference) or DarkWipe, picked once per wipe. Dark draws
- * panels only for travel from the map; a dark nav change is SliceTransition's
- * split instead.
+ * LightWipe (frozen reference) or nothing, picked once per wipe: dark has
+ * its own transitions (the whole-screen split for nav, darkSplit.ts; the
+ * starburst spin for travel, darkSpin.ts).
  */
 export function MaskWipe() {
   const navSeq = useUIStore((s) => s.navSeq);
   const reducedMotion = usePrefersReducedMotion();
   const [sweep, setSweep] = useState(0);
-  // Theme and tier as they were when this wipe started, so a toggle
-  // mid-flight cannot swap the visuals.
-  const [style, setStyle] = useState({ dark: false, low: false, travel: false });
+  // Theme as it was when this wipe started, so a toggle mid-flight cannot
+  // swap the visuals.
+  const [dark, setDark] = useState(false);
   // Compare against the last sequence rather than guarding on "first run":
   // under StrictMode the effect is invoked twice on mount, and a boolean guard
   // would burn itself on the first pass and fire a spurious sweep on the
@@ -37,11 +34,7 @@ export function MaskWipe() {
   useEffect(() => {
     if (lastSeq.current === navSeq) return;
     lastSeq.current = navSeq;
-    setStyle({
-      dark: useThemeStore.getState().theme === "dark",
-      low: usePerfStore.getState().tier === "low",
-      travel: isTravel(),
-    });
+    setDark(useThemeStore.getState().theme === "dark");
     setSweep((n) => n + 1);
   }, [navSeq]);
 
@@ -54,11 +47,7 @@ export function MaskWipe() {
     >
       {/* Remounting on each sweep replays the one-shot keyframes. */}
       <div key={sweep} className="absolute inset-0">
-        {!style.dark ? (
-          <LightWipe />
-        ) : style.travel ? (
-          <DarkWipe low={style.low} />
-        ) : null}
+        {!dark && <LightWipe />}
       </div>
     </div>
   );

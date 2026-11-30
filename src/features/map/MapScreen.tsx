@@ -7,6 +7,7 @@ import {
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -25,7 +26,11 @@ import { TabIcon } from "@/components/ui/TabIcon";
 import { mapScreenVariants } from "@/theme/motion";
 import { darkMapScreenVariants } from "@/theme/darkMotion";
 import { useThemeStore } from "@/store/useThemeStore";
-import { DarkMapBackdrop } from "@/features/map/DarkMapBackdrop";
+import {
+  assembleMapUI,
+  mapOpenedByUser,
+  playDarkSpin,
+} from "@/components/transitions/darkSpin";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /** How far the map zooms toward the chosen pin before handing over. */
@@ -75,7 +80,7 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
   const [travelId, setTravelId] = useState<TabId | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
-  // Theme saved at open: dark gets the background spin (DarkMapBackdrop),
+  // Theme saved at open: dark gets the starburst spin (darkSpin.ts),
   // light keeps mapScreenVariants untouched.
   const [dark] = useState(() => useThemeStore.getState().theme === "dark");
 
@@ -176,6 +181,32 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
     },
     [closing, reducedMotion, onClose],
   );
+
+  // Dark spin: clockwise as the map opens, counter-clockwise as it starts to
+  // leave (Close, Esc, travel), with the UI staggering in after the swap or
+  // out before it. None on the low tier (it crossfades) or with reduced
+  // motion, and no open spin when page load opened the map. The high tier
+  // gets every layer; medium the burst alone. Both read once, at open.
+  const spinOn = dark && !reducedMotion && tier !== "low";
+  const [spinOpen] = useState(mapOpenedByUser);
+  const [layeredSpin] = useState(() => tier === "high");
+  // Layout effect: the parts are hidden before the first paint.
+  useLayoutEffect(() => {
+    if (!spinOn || !spinOpen || transitioning || !dialogRef.current) return;
+    const cancelSpin = playDarkSpin(true, layeredSpin);
+    const finishUI = assembleMapUI(dialogRef.current, "in");
+    // Leaving mid-open: drop the open spin, show the UI so it can stagger out.
+    return () => {
+      cancelSpin();
+      finishUI();
+    };
+  }, [spinOn, spinOpen, transitioning, layeredSpin]);
+  useEffect(() => {
+    if (!spinOn || !transitioning || !dialogRef.current) return;
+    // Not cancelled: both outlive this screen, which unmounts at the swap.
+    playDarkSpin(false, layeredSpin);
+    assembleMapUI(dialogRef.current, "out");
+  }, [spinOn, transitioning, layeredSpin]);
 
   const handleAnimationComplete = useCallback(
     (definition: AnimationDefinition) => {
@@ -282,7 +313,9 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
         ? {}
         : {
             variants: dark ? darkMapScreenVariants : mapScreenVariants,
-            custom: dark ? tier === "low" : undefined,
+            custom: dark
+              ? { low: tier === "low", instantOpen: !spinOpen }
+              : undefined,
             initial: "initial" as const,
             animate: traveling
               ? ("travel" as const)
@@ -295,13 +328,8 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
       // so the column is never measured against a height the screen lost.
       className={`fixed inset-0 z-30 flex h-screen flex-col overflow-hidden bg-p3-black p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] supports-[height:100dvh]:h-dvh sm:p-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] ${
         transitioning ? "pointer-events-none" : ""
-      } ${dark ? `map-screen ${closing ? "is-closing" : ""}` : ""}`}
+      }`}
     >
-      {dark && (
-        <DarkMapBackdrop
-          phase={traveling ? "travel" : closing ? "close" : "open"}
-        />
-      )}
       <div className="mb-3 flex shrink-0 items-start justify-between gap-4 md:mb-4">
         <div>
           <h2 className="-skew-x-6 font-display text-xl font-bold text-p3-white md:text-2xl">
