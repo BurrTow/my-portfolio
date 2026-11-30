@@ -110,7 +110,7 @@ Each transition is deliberately distinct:
   swaps. Dark, per tab change: travel from the map uses `darkSliceVariants`
   (a 100ms fade-out, then a pop in at the spin's swap). A nav change is a
   CARD move on the dark DECK: the page is the front card (`.dark-card`, an
-  opaque fill and thin red / off-white edges reaching 16px past the content,
+  opaque fill and a dark red `--deck-edge` reaching 16px past the content,
   8px on phones, without moving the layout), and two resting cards sit
   behind it, 10px and 20px down-right and tilted back around their top-right
   corner, peeking out at its edges (`DECK_POSES`; hidden below 768px). The

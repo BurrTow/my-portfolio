@@ -76,6 +76,10 @@
     --split-on: 1;
     --split-wedge: 14 14 16;
     --stripe: 214 0 28;
+    /* The card deck's edges: the same dark red as the drifting stripes
+       (BackgroundFX), so the deck stays a quiet backdrop behind the content
+       cards' off-white borders. */
+    --deck-edge: rgb(var(--stripe) / var(--stripe-alpha));
 
     /* Map skyline (CityscapeBackdrop): black silhouettes on a red sky. */
     --cb-sky-top: #d6001c;
@@ -199,6 +203,9 @@
   :root {
     --split-angle: 12deg;
     --blue-width: 28vw;
+    /* How strongly BackgroundFX draws its stripes; the dark deck's edges
+       reuse it. */
+    --stripe-alpha: 0.07;
   }
 
   /* Motion tokens, per theme. MIRRORED in src/theme/motionTokens.ts (Framer
@@ -655,9 +662,7 @@
 :root:not([data-theme="light"]) .dark-deck-card {
   position: absolute;
   inset: calc(-1 * var(--card-bleed));
-  box-shadow:
-    0 0 0 2px #d6001c,
-    0 0 0 3px #f5f5f0;
+  box-shadow: 0 0 0 2px var(--deck-edge);
   pointer-events: none;
 }
 
