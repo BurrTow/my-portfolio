@@ -108,21 +108,51 @@ Each transition is deliberately distinct:
 
 - **`SliceTransition`** — diagonal clip-path reveal, for tab-to-tab content
   swaps. Dark, per tab change: travel from the map uses `darkSliceVariants`
-  (a 100ms fade-out, then a pop in at the spin's swap); a nav change
-  is the SPLIT — [`darkSplit.ts`](../src/components/transitions/darkSplit.ts)
-  copies the whole old screen (nav with the old tab, header buttons,
-  background, content at its scroll offset; media as dark placeholders) the
-  moment the tab is set, before React re-renders, and slides two halves of it
-  apart (top left, bottom right, a red line on the angled seam) while the new
-  page pops in under them; the low tier fades the copy out over an instant
-  swap instead. Travel is told apart from a nav
+  (a 100ms fade-out, then a pop in at the spin's swap). A nav change is a
+  CARD move on the dark DECK: the page is the front card (`.dark-card`, an
+  opaque fill and thin red / off-white edges reaching 16px past the content,
+  8px on phones, without moving the layout), and two resting cards sit
+  behind it, 10px and 20px down-right and tilted back around their top-right
+  corner, peeking out at its edges (`DECK_POSES`; hidden below 768px). The
+  tilt is capped by page height (`restingPose`) so a card's bottom never
+  swings out more than 12px / 24px: the peek looks the same on every page.
+  The resting cards (`RestingDeck`) also lean slightly toward the mouse,
+  the back one more than the front, and the top one peeks out toward the
+  move a hovered or focused nav item would play; both settle on the dark
+  spring, never idle or loop, and only on a desktop mouse at the high tier.
+  They hold still while the map is open and while a draw or deal owns the
+  cards. The listeners are passive and read-only, so card hovers, the demo
+  carousel and the lightbox are untouched. Which move plays is set by the
+  destination tab (`DARK_TAB_TRANSITION` in `darkMotion.ts`):
+  - **draw** (Projects, Repos, About): the old page is flicked off to the
+    right, tilting 10° (down moving down the nav, up moving up), and the top
+    resting card rises to the front carrying the new page; the bottom card
+    moves up and a new one slides in under it, so the deck always shows two.
+  - **deal** (Certificates, Resume): the old page drops back onto the top
+    resting pose and turns into a resting card while the deck shifts down,
+    and the new page is dealt on top from the right (from below moving down,
+    from above moving up), carrying its content.
+
+  [`darkCards.ts`](../src/components/transitions/darkCards.ts) moves the old
+  page: an inert copy taken the moment the tab is set, before React
+  re-renders, with media as dark placeholders. `SliceTransition` brings the
+  new page in (`darkDrawVariants`, `darkDealVariants`), and its ref
+  (`stageDarkPage`) pops the `data-stagger="heading"` element and each
+  `data-stagger="item"` (on `SectionHeading`, `Card`, `Panel`) in 28ms apart
+  while it settles; the tabs skip their own entrance stagger meanwhile
+  ([`tabStagger.ts`](../src/components/transitions/tabStagger.ts)), and holds iframes and videos behind a dark page-outline
+  placeholder until it lands, then fades them in. In dark the nav rail's
+  active fill is one shared element (`layoutId`) that slides to the new tab.
+  The low tier fades the old page's copy out over an instant swap and keeps
+  the deck static; reduced motion swaps instantly.
+  Travel is told apart from a nav
   change by [`isTravel`](../src/components/transitions/tabChangeKind.ts):
   the map was open when the tab changed.
 - **`MaskWipe`** — skewed panels sweeping across, triggered by `navSeq`. It
   owns the trigger and container and reads the theme once per wipe; the
   visuals are [`LightWipe`](../src/components/transitions/LightWipe.tsx) (six
   bars, the frozen reference) in light, and nothing in dark, which has its
-  own transitions (the split above, the spin below). Dark timing lives in
+  own transitions (the card moves above, the spin below). Dark timing lives in
   [`theme/darkMotion.ts`](../src/theme/darkMotion.ts). Reduced motion renders nothing.
   Transform only, never clip-path: it spans the viewport, and clip-path is
   paint.

@@ -5,13 +5,16 @@ import { Card } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { MonogramEmblem } from "@/components/ui/MonogramEmblem";
 import { staggerContainer, staggerItem } from "@/theme/motion";
+import { useTabStaggerInitial } from "@/components/transitions/tabStagger";
 
 export function AboutTab() {
+  // Skipped while a dark draw or deal pops the cards in itself.
+  const staggerInitial = useTabStaggerInitial();
   return (
     <div>
       <SectionHeading title="About" subtitle={site.tagline} />
       <motion.div
-        initial="initial"
+        initial={staggerInitial}
         animate="enter"
         variants={staggerContainer}
         className="grid grid-cols-1 gap-5"

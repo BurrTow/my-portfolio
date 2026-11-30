@@ -77,6 +77,17 @@ Cards, panels, frames, empty states.
 
 Defined as Tailwind utilities in [`tailwind.config.js`](../tailwind.config.js).
 
+## Dark-mode layout: the deck
+
+Not a fifth cut shape: plain rectangles, dark mode only, around the tab content.
+
+| | |
+| --- | --- |
+| Page card | `.dark-card` on the tab content: opaque `#0E0E10` fill on a `::before` reaching `--card-bleed` past the content (16px, 8px below 768px), so the layout never moves |
+| Resting cards | `.dark-deck-card`, two behind the page: `#1A1A1E` fill, 10px and 20px down-right, tilted back up to -1.5° / -3° around the top-right corner, capped by page height so the bottom swings out at most 12px / 24px (`DECK_POSES`, `restingPose`); hidden below 768px |
+| Edges | all three: 2px `#D6001C` inside a 1px `#F5F5F0` outline (box-shadow) |
+| Motion | the page card never moves at rest. The resting cards (`RestingDeck`, `DeckCard`) lean toward the mouse (8px back, 4px front, at most 0.5° more tilt) and the top one peeks out 6px while a nav item is hovered or focused, on springs; desktop mouse and high tier only, frozen while the map is open. The draw and deal (`darkCards.ts`) move them during a tab change |
+
 ## Inventory
 
 | File | Element | Shape | Role |
@@ -100,6 +111,7 @@ Defined as Tailwind utilities in [`tailwind.config.js`](../tailwind.config.js).
 | `Nav` (mobile) | bottom bar tabs | plain rectangle | navigation |
 | `MapScreen` | pins | diamond with pin tag | navigation |
 | `ProjectCard`, `CertificateCard`, `RepoCard` | whole card | container | container |
+| `SliceTransition` (dark) | tab page and its two resting cards | plain rectangle (the deck) | layout |
 | `ProjectCard` | View Repo | plain text | text link |
 | `IntroSequence` | Skip | plain text | text link |
 | `DemoPanel` | carousel dots | small skewed bars | position indicator |

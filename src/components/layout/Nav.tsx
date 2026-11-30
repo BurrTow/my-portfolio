@@ -8,6 +8,9 @@ import {
   type TabId,
 } from "@/store/useUIStore";
 import { useArrowKeyTabNav } from "@/hooks/useArrowKeyTabNav";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useThemeStore } from "@/store/useThemeStore";
+import { MOTION_TOKENS } from "@/theme/motionTokens";
 import { TabIcon } from "@/components/ui/TabIcon";
 import { GlitchLabel } from "@/components/ui/GlitchLabel";
 import { FOCUS_RING, TAB_LABEL } from "@/components/ui/buttonStyles";
@@ -26,6 +29,9 @@ export function Nav() {
   // not just the mouse. Only the desktop blades use it — the mobile bar has no
   // hover state to trigger it.
   const [hovered, setHovered] = useState<TabId | null>(null);
+  // Dark: the active fill is one shared element that slides between tabs.
+  const dark = useThemeStore((s) => s.theme === "dark");
+  const reducedMotion = usePrefersReducedMotion();
 
   return (
     <>
@@ -60,6 +66,21 @@ export function Nav() {
               // .slant-tab in index.css; only the text colours live here.
               className={`slant-tab group relative ${isActive ? "on-accent" : ""}`}
             >
+              {isActive && dark && (
+                <motion.span
+                  aria-hidden
+                  layoutId="dark-nav-fill"
+                  transition={
+                    reducedMotion
+                      ? { duration: 0 }
+                      : {
+                          duration: MOTION_TOKENS.dark.duration.slow,
+                          ease: MOTION_TOKENS.dark.ease,
+                        }
+                  }
+                  className="dark-nav-fill pointer-events-none absolute inset-0 -z-10"
+                />
+              )}
               <TabIcon
                 id={tab}
                 className={`h-4 w-4 shrink-0 transition-colors duration-150 ${

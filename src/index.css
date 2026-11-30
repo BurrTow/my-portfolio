@@ -584,6 +584,28 @@
   }
 }
 
+/* Large panels (Card pop={false}, the About cards): a subtle 2px lift, no
+   scale or tilt, on the theme's tokens: overshoot in, plain ease out. The
+   border shifts to the accent in Card itself, so reduced motion keeps that
+   and loses only the lift. Keyboard focus inside the panel lifts it too. */
+@media (prefers-reduced-motion: no-preference) {
+  .card-rest {
+    transition: transform var(--motion-base) var(--motion-ease-exit);
+  }
+  .card-rest:focus-visible,
+  .card-rest:has(:focus-visible) {
+    transform: translateY(-2px);
+    transition-timing-function: var(--motion-ease);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card-rest:hover {
+    transform: translateY(-2px);
+    transition-timing-function: var(--motion-ease);
+  }
+}
+
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .card-pop:hover {
     transform: translateY(var(--card-lift)) scale(var(--card-scale));
@@ -609,6 +631,73 @@
    dark. Set here only: light falls back to --accent (CityscapeBackdrop). */
 :root:not([data-theme="light"]) {
   --cb-haze: #0e0e10;
+}
+
+/* Dark deck: the page is the front card and two resting cards sit behind it
+   (SliceTransition's Deck), static at rest. Fill and edges reach
+   --card-bleed past the content through a pseudo-element, so the layout
+   never moves; darkCards.ts mirrors the two sizes. Stacking, all in the root
+   context: resting cards 1-2, the deal's dropping copy 3, the page 4, the
+   draw's flicked copy 5, the nav 20. */
+:root {
+  --card-bleed: 8px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --card-bleed: 16px;
+  }
+}
+
+:root:not([data-theme="light"]) [role="tabpanel"] {
+  position: relative;
+}
+
+:root:not([data-theme="light"]) .dark-card {
+  position: relative;
+  z-index: 4;
+}
+
+:root:not([data-theme="light"]) .dark-card::before,
+:root:not([data-theme="light"]) .dark-deck-card {
+  position: absolute;
+  inset: calc(-1 * var(--card-bleed));
+  box-shadow:
+    0 0 0 2px #d6001c,
+    0 0 0 3px #f5f5f0;
+  pointer-events: none;
+}
+
+:root:not([data-theme="light"]) .dark-card::before {
+  content: "";
+  z-index: -1;
+  background-color: #0e0e10;
+}
+
+:root:not([data-theme="light"]) .deck-sway {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Sways around the same corner the card tilts around. */
+  transform-origin: top right;
+}
+
+:root:not([data-theme="light"]) .dark-deck-card {
+  background-color: #1a1a1e;
+  /* Top edge stays put; the tilt (capped by page height) swings the bottom. */
+  transform-origin: top right;
+}
+
+/* Nav rail: the active fill is Nav's shared .dark-nav-fill, which slides from
+   tab to tab, so the tab's own fill steps aside. [aria-selected] is the nav
+   only; the map list marks its row with .is-active. */
+:root:not([data-theme="light"]) .slant-tab[aria-selected="true"] {
+  --tab-fill: transparent;
+}
+
+:root:not([data-theme="light"]) .dark-nav-fill {
+  clip-path: polygon(0 0, calc(100% - var(--tab-cut)) 0, 100% 100%, 0 100%);
+  background-color: rgb(var(--accent-strong));
 }
 
 /* Map pins: black tags with white text; the selected one is white with a red
@@ -672,8 +761,11 @@
     transform: scaleX(1);
   }
 
-  /* Card hover: a red slash runs along the bottom edge. It is inside the
-     .notched span, so the card's shape clips it. */
+  /* Card hover: a red bar grows along the card's whole bottom edge, over
+     the border line. It is inside the .notched span, so the card's own
+     shape trims both ends; scaleX from the left edge keeps that end pinned,
+     and the hover-in overshoot only runs past the right edge, where the same
+     shape clips it. */
   :root:not([data-theme="light"]) .card-slash::after {
     content: "";
     position: absolute;
@@ -683,14 +775,13 @@
     width: 100%;
     height: 6px;
     background-color: rgb(var(--danger));
-    clip-path: polygon(0 0, 100% 0, calc(100% - var(--tag-cut)) 100%, 0 100%);
-    transform: translateX(-101%);
+    transform: scaleX(0);
+    transform-origin: left;
     transition: transform var(--motion-fast) var(--motion-ease-exit);
   }
 
-  /* Overshoot on the way in is clipped by the card's .notched shape. */
   :root:not([data-theme="light"]) .group:hover .card-slash::after {
-    transform: translateX(0);
+    transform: scaleX(1);
     transition-timing-function: var(--motion-ease);
   }
 }

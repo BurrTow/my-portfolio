@@ -14,7 +14,7 @@ import { LightWipe } from "@/components/transitions/LightWipe";
  *
  * This component owns the trigger and the container; the visuals are
  * LightWipe (frozen reference) or nothing, picked once per wipe: dark has
- * its own transitions (the whole-screen split for nav, darkSplit.ts; the
+ * its own transitions (card draw and deal for nav, darkCards.ts; the
  * starburst spin for travel, darkSpin.ts).
  */
 export function MaskWipe() {
