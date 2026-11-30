@@ -13,5 +13,6 @@ export const site: SiteIdentity = {
   tagline: "Aspiring DevOps Engineer · Network Engineer · SOC Analyst",
   bio: "4th-year BS Information Technology student at Ateneo de Davao University (expected graduation 2027), currently working as a Development Operations Engineer for Samahan Systems Development. Building toward a career across network engineering, SOC analysis, and IT project management.",
   email: "nikkobastian910@gmail.com",
+  linkedin: "https://www.linkedin.com/in/roberto-nicholas-sebastian-27032a351/",
   location: "Davao City, Philippines",
 };

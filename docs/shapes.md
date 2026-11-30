@@ -106,7 +106,7 @@ Not a fifth cut shape: plain rectangles, dark mode only, around the tab content.
 | `DemoPanel` | previous, next screenshot | action, icon | icon-only |
 | `ImageLightbox` | Close | action | secondary |
 | `CertificateCard` | Verify | action | secondary |
-| `AboutTab` | email | action | secondary |
+| `AboutTab` | email, LinkedIn | action | secondary |
 | `Nav` (desktop), `MapScreen` list | destinations | navigation tab | navigation |
 | `Nav` (mobile) | bottom bar tabs | plain rectangle | navigation |
 | `MapScreen` | pins | diamond with pin tag | navigation |

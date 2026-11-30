@@ -51,15 +51,25 @@ export function AboutTab() {
             <h3 className="font-display text-lg font-bold text-p3-white">
               Contact
             </h3>
-            {/* normal-case: the button treatment uppercases labels, but this
-                is an address rather than a label and reads better as typed. */}
-            <LinkButton
-              variant="ghost"
-              href={`mailto:${site.email}`}
-              className="mt-4 normal-case tracking-normal"
-            >
-              {site.email}
-            </LinkButton>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {/* normal-case: the button treatment uppercases labels, but this
+                  is an address rather than a label and reads better as typed. */}
+              <LinkButton
+                variant="ghost"
+                href={`mailto:${site.email}`}
+                className="normal-case tracking-normal"
+              >
+                {site.email}
+              </LinkButton>
+              <LinkButton
+                variant="ghost"
+                href={site.linkedin}
+                target="_blank"
+                rel="noreferrer"
+              >
+                LinkedIn ↗
+              </LinkButton>
+            </div>
           </Card>
         </motion.div>
       </motion.div>
