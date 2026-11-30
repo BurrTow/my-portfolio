@@ -80,11 +80,58 @@ export const projects: Project[] = [
     // repo: "https://github.com/sheleek1n/Gastok-Expense-Tracker-App,
     repoOwnedByOther: true,
     teamSize: 3,
-    // Mobile app: nothing to frame, so a recorded walkthrough.
+    // Mobile app: phone screens centred on a transparent 16:9 canvas, so
+    // the frame's own background shows at the sides in either theme.
+    thumbnail: "/thumbs/gastok.webp",
     demo: {
-      type: "video",
-      url: "/demos/gastok.mp4",
-      poster: "/demos/gastok-poster.jpg",
+      type: "images",
+      images: [
+        {
+          src: "/demos/gastok/01-main-page.webp",
+          alt: "Gastok home screen with voice and text entry",
+          caption: "Home screen with quick voice and text expense entry",
+        },
+        {
+          src: "/demos/gastok/02-listening.webp",
+          alt: "Gastok listening screen with the microphone active",
+          caption: "Voice input listening for an expense in English, Tagalog or Bisaya",
+        },
+        {
+          src: "/demos/gastok/03-transcribing.webp",
+          alt: "Gastok showing spoken words transcribed to text",
+          caption: "Speech transcribed to text before the AI reads it",
+        },
+        {
+          src: "/demos/gastok/04-item-confirmation.webp",
+          alt: "Gastok list of detected items awaiting confirmation",
+          caption: "Detected items shown for confirmation before saving",
+        },
+        {
+          src: "/demos/gastok/05-price-confirmation.webp",
+          alt: "Gastok price confirmation screen with editable amounts",
+          caption: "Prices checked and edited before the expense is logged",
+        },
+        {
+          src: "/demos/gastok/06-history-transactions.webp",
+          alt: "Gastok transaction history list",
+          caption: "Transaction history of every logged expense",
+        },
+        {
+          src: "/demos/gastok/07-history-insights.webp",
+          alt: "Gastok spending insights view",
+          caption: "Spending insights drawn from the transaction history",
+        },
+        {
+          src: "/demos/gastok/08-synced.webp",
+          alt: "Gastok confirmation that expenses are synced",
+          caption: "Expenses synced once they're saved",
+        },
+        {
+          src: "/demos/gastok/09-your-data-stays-yours.webp",
+          alt: "Gastok privacy screen",
+          caption: "Privacy screen: your data stays yours",
+        },
+      ],
     },
   },
   {
