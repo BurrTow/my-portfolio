@@ -65,14 +65,123 @@ dynamic import when the carousel first mounts, for direction-aware slides and
 a drag that follows the finger. It is the only GSAP in the codebase and it is
 not in the entry chunk — see [ADR 0007](adr/0007-gsap-in-the-demo-carousel.md).
 
+### Theme separation
+
+Light mode is the reference and is frozen unless a change to it is
+explicitly asked for. Dark-mode work lives in dark-only components, dark-only
+constants, or CSS scoped to dark (`:root:not([data-theme="light"])`, which
+also covers the no-attribute default, or `[data-theme="dark"]`); a shared code
+path is never changed in a way that alters light. When a component needs
+different visuals per theme, it is split into Light/Dark variants behind a
+thin switch that keeps shared behaviour (triggers, timing hooks,
+accessibility) in one place, as `MaskWipe` does. No wipe or transition uses a
+full-panel white or near-white, or makes a large sudden jump in brightness.
+
+### Motion tokens
+
+Each theme has its own feel; what animates and when stays the same. Light
+(Persona 3) uses a soft ease-out with no overshoot, 0.2 / 0.3 / 0.45s. Dark
+(Persona 5) uses a quick start with a slight overshoot, 0.15 / 0.22 / 0.35s,
+and swings cards to -1.5° and back to level as they lift on hover.
+
+The values live in two places, **which must change together**:
+
+- [`theme/motionTokens.ts`](../src/theme/motionTokens.ts): `useMotionTokens()`
+  returns `{ ease, spring, duration }` for Framer Motion, from the theme store.
+  Reduced motion gets zero durations.
+- [`index.css`](../src/index.css): `--motion-ease`, `--motion-ease-exit`, `--motion-fast`,
+  `--motion-base`, `--motion-slow` per theme, read by the CSS hovers (cards,
+  nav tabs, buttons). Card lift sizes (`--card-lift`, `--card-scale`)
+  and the dark `card-tilt` keyframes exist only here.
+
+`ease` is for entering a state (hover-in, focus-in) and may overshoot;
+`easeExit` / `--motion-ease-exit` is for returning to rest and never does, so
+nothing tips past its rest value (a scaleX fill below 0 mirrors to the wrong
+side). CSS puts the enter curve on the `:hover` / `:focus-visible` rule and the
+exit curve on the base rule, because a transition uses the curve of the state
+it is moving to.
+
+In dev, a check compares the two on load and on every theme change and logs a
+`console.warn` on a mismatch. It is stripped from production builds.
+
 Each transition is deliberately distinct:
 
-- **`SliceTransition`** — diagonal clip-path reveal, for tab-to-tab content swaps.
-- **`MaskWipe`** — skewed bars sweeping across, triggered by `navSeq`. Transform
-  only, never clip-path: it spans the viewport, and clip-path is paint.
+- **`SliceTransition`** — diagonal clip-path reveal, for tab-to-tab content
+  swaps. Dark, per tab change: travel from the map uses `darkSliceVariants`
+  (a 100ms fade-out, then a pop in at the spin's swap). A nav change is a
+  CARD move on the dark DECK: the page is the front card (`.dark-card`, an
+  opaque fill and a dark red `--deck-edge` reaching 16px past the content,
+  8px on phones, without moving the layout), and two resting cards sit
+  behind it, 10px and 20px down-right and tilted back around their top-right
+  corner, peeking out at its edges (`DECK_POSES`; hidden below 768px). The
+  tilt is capped by page height (`restingPose`) so a card's bottom never
+  swings out more than 12px / 24px: the peek looks the same on every page.
+  The resting cards (`RestingDeck`) also lean slightly toward the mouse,
+  the back one more than the front, and the top one peeks out toward the
+  move a hovered or focused nav item would play; both settle on the dark
+  spring, never idle or loop, and only on a desktop mouse at the high tier.
+  They hold still while the map is open and while a draw or deal owns the
+  cards. The listeners are passive and read-only, so card hovers, the demo
+  carousel and the lightbox are untouched. Which move plays is set by the
+  destination tab (`DARK_TAB_TRANSITION` in `darkMotion.ts`):
+  - **draw** (Projects, Repos, About): the old page is flicked off to the
+    right, tilting 10° (down moving down the nav, up moving up), and the top
+    resting card rises to the front carrying the new page; the bottom card
+    moves up and a new one slides in under it, so the deck always shows two.
+  - **deal** (Certificates, Resume): the old page drops back onto the top
+    resting pose and turns into a resting card while the deck shifts down,
+    and the new page is dealt on top from the right (from below moving down,
+    from above moving up), carrying its content.
+
+  [`darkCards.ts`](../src/components/transitions/darkCards.ts) moves the old
+  page: an inert copy taken the moment the tab is set, before React
+  re-renders, with media as dark placeholders. `SliceTransition` brings the
+  new page in (`darkDrawVariants`, `darkDealVariants`), and its ref
+  (`stageDarkPage`) pops the `data-stagger="heading"` element and each
+  `data-stagger="item"` (on `SectionHeading`, `Card`, `Panel`) in 28ms apart
+  while it settles; the tabs skip their own entrance stagger meanwhile
+  ([`tabStagger.ts`](../src/components/transitions/tabStagger.ts)), and holds iframes and videos behind a dark page-outline
+  placeholder until it lands, then fades them in. In dark the nav rail's
+  active fill is one shared element (`layoutId`) that slides to the new tab.
+  The low tier fades the old page's copy out over an instant swap and keeps
+  the deck static; reduced motion swaps instantly.
+  Travel is told apart from a nav
+  change by [`isTravel`](../src/components/transitions/tabChangeKind.ts):
+  the map was open when the tab changed.
+- **`MaskWipe`** — skewed panels sweeping across, triggered by `navSeq`. It
+  owns the trigger and container and reads the theme once per wipe; the
+  visuals are [`LightWipe`](../src/components/transitions/LightWipe.tsx) (six
+  bars, the frozen reference) in light, and nothing in dark, which has its
+  own transitions (the card moves above, the spin below). Dark timing lives in
+  [`theme/darkMotion.ts`](../src/theme/darkMotion.ts). Reduced motion renders nothing.
+  Transform only, never clip-path: it spans the viewport, and clip-path is
+  paint.
 - **`mapScreenVariants`** — scale + fade. The map is a dialog opening *on top of*
   the page, not a content swap in the same slot, so it reads differently from
-  tab navigation.
+  tab navigation. Dark replaces it with the SPIN
+  ([`darkSpin.ts`](../src/components/transitions/darkSpin.ts)), clockwise to
+  open and counter-clockwise to close (Close, Esc) and to travel. An original
+  inline-SVG starburst (uneven crossed blades around an open centre, an
+  off-white frame with a thin near-black edge, a static off-white-to-near-black
+  blade gradient, one red accent) winds back 10°, whips round as it grows,
+  squashes slightly at top speed, holds 25ms at its peak, and leaves. On the
+  high tier an outline echo trails it by 50ms, five framed shards fly out
+  along the spin and four streaks flash at its fastest (11 elements, one
+  layer, ~490ms); the medium tier draws the burst alone. The scene swaps
+  during the hold, at 200ms: the map UI assembles after it (header, the
+  destinations ~27ms apart, the map, the controls bar, readable by ~350ms)
+  or staggers out before it. The spin plays only when the visitor opens the
+  map; page load (intro hand-off, returning visitor) opens it instantly. The
+  background never moves or changes. Low tier crossfades the overlay in
+  ~150ms; reduced motion cuts.
+
+**Brightness limit for dark transitions.** No frame may show a solid
+full-screen colour, a full panel of white or near-white, or a shape covering
+more than ~40% of the viewport, and the largest-coverage moment lasts under
+~80ms. The starburst was sized against this by rasterising it at every frame
+on a desktop and a phone viewport, every layer together: the silhouette never
+covers more than ~26%, and times opacity it peaks at ~17-20% at the swap,
+within 90% of that for ~70-75ms.
 
 ## Map interaction
 

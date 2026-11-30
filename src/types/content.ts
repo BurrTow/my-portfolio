@@ -6,6 +6,7 @@ export interface SiteIdentity {
   tagline: string;
   bio: string;
   email: string;
+  linkedin: string;
   location?: string;
 }
 

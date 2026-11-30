@@ -76,6 +76,10 @@
     --split-on: 1;
     --split-wedge: 14 14 16;
     --stripe: 214 0 28;
+    /* The card deck's edges: the same dark red as the drifting stripes
+       (BackgroundFX), so the deck stays a quiet backdrop behind the content
+       cards' off-white borders. */
+    --deck-edge: rgb(var(--stripe) / var(--stripe-alpha));
 
     /* Map skyline (CityscapeBackdrop): black silhouettes on a red sky. */
     --cb-sky-top: #d6001c;
@@ -199,6 +203,37 @@
   :root {
     --split-angle: 12deg;
     --blue-width: 28vw;
+    /* How strongly BackgroundFX draws its stripes; the dark deck's edges
+       reuse it. */
+    --stripe-alpha: 0.07;
+  }
+
+  /* Motion tokens, per theme. MIRRORED in src/theme/motionTokens.ts (Framer
+     reads that copy); change both together. Card lift values are CSS-only.
+     Light (Persona 3) glides with no overshoot; dark (Persona 5) snaps with a
+     slight overshoot, and its cards tilt briefly as they lift. */
+  :root,
+  :root[data-theme="dark"] {
+    --motion-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+    /* Returning to rest never overshoots: past 0 a scaleX fill mirrors to the
+       wrong side. Rules put --motion-ease on the hovered state and this on
+       the base state, since a transition uses the state it is going to. */
+    --motion-ease-exit: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-fast: 150ms;
+    --motion-base: 220ms;
+    --motion-slow: 350ms;
+    --card-lift: -6px;
+    --card-scale: 1.03;
+  }
+
+  :root[data-theme="light"] {
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-ease-exit: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-fast: 200ms;
+    --motion-base: 300ms;
+    --motion-slow: 450ms;
+    --card-lift: -4px;
+    --card-scale: 1.02;
   }
 
   body {
@@ -261,7 +296,7 @@
   z-index: -1;
   clip-path: polygon(0 0, calc(100% - var(--tab-cut)) 0, 100% 100%, 0 100%);
   background-color: var(--tab-fill, transparent);
-  transition: background-color 150ms;
+  transition: background-color var(--motion-fast);
 }
 
 .slant-tab:focus-visible {
@@ -287,12 +322,13 @@
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .slant-tab > * {
     transition:
-      translate 150ms ease-out,
-      color 150ms;
+      translate var(--motion-fast) var(--motion-ease-exit),
+      color var(--motion-fast);
   }
 
   .slant-tab:not([aria-selected="true"], .is-active):hover > * {
     translate: 4px 0;
+    transition-timing-function: var(--motion-ease), ease;
   }
 }
 
@@ -344,7 +380,7 @@
   padding: 0 16px;
   color: rgb(var(--action-ink));
   white-space: nowrap;
-  transition: color 150ms;
+  transition: color var(--motion-fast);
 }
 
 .action::before,
@@ -359,7 +395,7 @@
     100% 100%,
     0 100%
   );
-  transition: background-color 150ms;
+  transition: background-color var(--motion-fast);
 }
 
 .action::before {
@@ -535,22 +571,57 @@
   }
 }
 
-/* Whole-card hover lift (Card `pop`). Transform only, so neighbours never
-   shift; growth (~7px a side at 1.03) stays inside SliceTransition's 2% clip
-   margin and the 1.25rem grid gap. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .card-pop {
-    transition: transform 150ms ease-out;
+/* Whole-card lift (Card `pop`), sized per theme by the motion tokens.
+   Transform only, so neighbours never shift; growth (~7px a side at 1.03,
+   plus dark's passing tilt) stays inside SliceTransition's 2% clip margin,
+   the page gutter and the 1.25rem grid gap. Keyboard focus gets the lift
+   without the tilt. :focus-visible, never :focus, so a tap does not leave a
+   card lifted; the focusable element is the card itself or, for repos, the
+   link around it. */
+@media (prefers-reduced-motion: no-preference) {
+  .card-pop,
+  .card-pop .card-pop-img {
+    transition: transform var(--motion-base) var(--motion-ease-exit);
   }
-  .card-pop:hover {
-    transform: translateY(-4px) scale(1.03);
+  .card-pop:focus-visible,
+  :focus-visible > .card-pop {
+    transform: translateY(var(--card-lift)) scale(var(--card-scale));
+    transition-timing-function: var(--motion-ease);
     z-index: 10;
   }
-  .card-pop .card-pop-img {
-    transition: transform 200ms ease-out;
+}
+
+/* Wide panels (Card `wide`, the About cards): the same hover at a smaller
+   scale, so their edges don't jump. Keyboard focus inside one (the email
+   button) lifts it like a focused card. */
+.card-pop-wide {
+  --card-scale: 1.01;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-pop-wide:has(:focus-visible) {
+    transform: translateY(var(--card-lift)) scale(var(--card-scale));
+    transition-timing-function: var(--motion-ease);
+    z-index: 10;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card-pop:hover {
+    transform: translateY(var(--card-lift)) scale(var(--card-scale));
+    transition-timing-function: var(--motion-ease);
+    z-index: 10;
+  }
+
+  /* Dark: the tilt is motion only. The separate `rotate` property swings to
+     -1.5deg and back to 0 while `transform` holds the lift, so the card rests
+     level and its text stays crisp. */
+  :root:not([data-theme="light"]) .card-pop:hover {
+    animation: card-tilt var(--motion-slow) var(--motion-ease);
   }
   .card-pop:hover .card-pop-img {
     transform: scale(1.05);
+    transition-timing-function: var(--motion-ease);
   }
 }
 
@@ -560,6 +631,71 @@
    dark. Set here only: light falls back to --accent (CityscapeBackdrop). */
 :root:not([data-theme="light"]) {
   --cb-haze: #0e0e10;
+}
+
+/* Dark deck: the page is the front card and two resting cards sit behind it
+   (SliceTransition's Deck), static at rest. Fill and edges reach
+   --card-bleed past the content through a pseudo-element, so the layout
+   never moves; darkCards.ts mirrors the two sizes. Stacking, all in the root
+   context: resting cards 1-2, the deal's dropping copy 3, the page 4, the
+   draw's flicked copy 5, the nav 20. */
+:root {
+  --card-bleed: 8px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --card-bleed: 16px;
+  }
+}
+
+:root:not([data-theme="light"]) [role="tabpanel"] {
+  position: relative;
+}
+
+:root:not([data-theme="light"]) .dark-card {
+  position: relative;
+  z-index: 4;
+}
+
+:root:not([data-theme="light"]) .dark-card::before,
+:root:not([data-theme="light"]) .dark-deck-card {
+  position: absolute;
+  inset: calc(-1 * var(--card-bleed));
+  box-shadow: 0 0 0 2px var(--deck-edge);
+  pointer-events: none;
+}
+
+:root:not([data-theme="light"]) .dark-card::before {
+  content: "";
+  z-index: -1;
+  background-color: #0e0e10;
+}
+
+:root:not([data-theme="light"]) .deck-sway {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Sways around the same corner the card tilts around. */
+  transform-origin: top right;
+}
+
+:root:not([data-theme="light"]) .dark-deck-card {
+  background-color: #1a1a1e;
+  /* Top edge stays put; the tilt (capped by page height) swings the bottom. */
+  transform-origin: top right;
+}
+
+/* Nav rail: the active fill is Nav's shared .dark-nav-fill, which slides from
+   tab to tab, so the tab's own fill steps aside. [aria-selected] is the nav
+   only; the map list marks its row with .is-active. */
+:root:not([data-theme="light"]) .slant-tab[aria-selected="true"] {
+  --tab-fill: transparent;
+}
+
+:root:not([data-theme="light"]) .dark-nav-fill {
+  clip-path: polygon(0 0, calc(100% - var(--tab-cut)) 0, 100% 100%, 0 100%);
+  background-color: rgb(var(--accent-strong));
 }
 
 /* Map pins: black tags with white text; the selected one is white with a red
@@ -613,7 +749,9 @@
     );
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 140ms ease-out;
+    /* No overshoot either way: nothing clips this fill, so scaleX past 1
+       would run beyond the tab's slanted end, and below 0 it mirrors left. */
+    transition: transform var(--motion-fast) var(--motion-ease-exit);
   }
 
   :root:not([data-theme="light"])
@@ -621,8 +759,11 @@
     transform: scaleX(1);
   }
 
-  /* Card hover: a red slash runs along the bottom edge. It is inside the
-     .notched span, so the card's shape clips it. */
+  /* Card hover: a red bar grows along the card's whole bottom edge, over
+     the border line. It is inside the .notched span, so the card's own
+     shape trims both ends; scaleX from the left edge keeps that end pinned,
+     and the hover-in overshoot only runs past the right edge, where the same
+     shape clips it. */
   :root:not([data-theme="light"]) .card-slash::after {
     content: "";
     position: absolute;
@@ -632,13 +773,47 @@
     width: 100%;
     height: 6px;
     background-color: rgb(var(--danger));
-    clip-path: polygon(0 0, 100% 0, calc(100% - var(--tag-cut)) 100%, 0 100%);
-    transform: translateX(-101%);
-    transition: transform 150ms ease-out;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--motion-fast) var(--motion-ease-exit);
   }
 
   :root:not([data-theme="light"]) .group:hover .card-slash::after {
-    transform: translateX(0);
+    transform: scaleX(1);
+    transition-timing-function: var(--motion-ease);
+  }
+}
+
+/* The swing out overshoots (the animation's --motion-ease); the return to
+   level uses the exit curve so it never tips past 0. */
+/* Resume preview, dark only: a near-black frame (the panel's own fill) with
+   room around the PDF, and the PDF fades in once the tab's enter has played.
+   380ms mirrors darkSliceVariants (theme/darkMotion.ts): pop in from the
+   0.231s cover point, 0.15s long. */
+:root:not([data-theme="light"]) .resume-frame {
+  padding: 28px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-theme="light"]) .resume-frame > iframe {
+    animation: resume-fade var(--motion-fast) ease-out
+      380ms both;
+  }
+}
+
+@keyframes resume-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes card-tilt {
+  40% {
+    rotate: -1.5deg;
+    animation-timing-function: var(--motion-ease-exit);
+  }
+  100% {
+    rotate: 0deg;
   }
 }
 

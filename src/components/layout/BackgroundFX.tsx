@@ -34,7 +34,7 @@ export function BackgroundFX() {
           and Map button. Cards may overlap either; they are opaque. */}
       <div className="split-blue absolute inset-y-0 right-0 hidden w-[var(--blue-width)] [--split-h:100vh] xl:block" />
       <div className="split-blue absolute right-0 top-0 h-[3.75rem] w-[9.5rem] [--split-h:3.75rem] md:h-16 md:[--split-h:4rem] xl:hidden" />
-      <div className="absolute inset-0 -skew-y-12 opacity-[0.07]">
+      <div className="absolute inset-0 -skew-y-12 opacity-[var(--stripe-alpha)]">
         <div
           className={`absolute inset-y-0 left-0 w-[calc(100%+96px)] ${
             reducedMotion || !backgroundFx || mapOpen ? "" : "animate-stripe-drift"

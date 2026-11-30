@@ -25,7 +25,8 @@ export function SectionHeading({
   const reducedMotion = usePrefersReducedMotion();
 
   return (
-    <div className="mb-6">
+    // data-stagger: dark draw/deal pop this in (darkCards.ts stageDarkPage).
+    <div className="mb-6" data-stagger="heading">
       <h2 className="relative inline-block -skew-x-6 font-display text-3xl font-bold text-p3-white sm:text-4xl">
         {reducedMotion ? (
           title

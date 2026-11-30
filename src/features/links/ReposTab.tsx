@@ -4,8 +4,11 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { staggerContainer } from "@/theme/motion";
 import { RepoCard } from "@/features/links/RepoCard";
+import { useTabStaggerInitial } from "@/components/transitions/tabStagger";
 
 export function ReposTab() {
+  // Skipped while a dark draw or deal pops the cards in itself.
+  const staggerInitial = useTabStaggerInitial();
   return (
     <div>
       <SectionHeading
@@ -19,7 +22,7 @@ export function ReposTab() {
         />
       ) : (
         <motion.div
-          initial="initial"
+          initial={staggerInitial}
           animate="enter"
           variants={staggerContainer}
           className="grid grid-cols-1 gap-5 sm:grid-cols-2"

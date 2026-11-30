@@ -6,8 +6,11 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { staggerContainer } from "@/theme/motion";
 import { ProjectCard } from "@/features/projects/ProjectCard";
 import { ProjectDetail } from "@/features/projects/ProjectDetail";
+import { useTabStaggerInitial } from "@/components/transitions/tabStagger";
 
 export function ProjectsTab() {
+  // Skipped while a dark draw or deal pops the cards in itself.
+  const staggerInitial = useTabStaggerInitial();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = projects.find((p) => p.id === selectedId) ?? null;
 
@@ -25,7 +28,7 @@ export function ProjectsTab() {
         <EmptyState title="No projects listed yet" />
       ) : (
         <motion.div
-          initial="initial"
+          initial={staggerInitial}
           animate="enter"
           variants={staggerContainer}
           className="grid grid-cols-1 gap-5 sm:grid-cols-2"

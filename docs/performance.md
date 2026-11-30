@@ -82,7 +82,11 @@ The rules that follow from it:
 - **If a full-screen layer must be translucent, freeze what is underneath.**
   The map's scale+fade is the one place this is allowed, and only because
   `mapOpen` stays true for the whole animation, so `BackgroundFX` is frozen
-  throughout. Change that ordering and it becomes the bug again.
+  throughout. Change that ordering and it becomes the bug again. Dark's
+  map spin follows the same rule: the overlay's fade runs at the swap while
+  `mapOpen` is still true, and the spin is at most 11 small composited
+  elements (the burst is 60vmax, scaled 0.33 to 1.8) that together never cover
+  more than ~26% of the screen. Medium tier draws the burst alone.
 - **Prefer transform and opacity over clip-path and layout** for anything
   screen-sized. Transform composites; clip-path paints.
 - **Animate backdrop-filter's opacity, never its radius.** Re-blurring at a new

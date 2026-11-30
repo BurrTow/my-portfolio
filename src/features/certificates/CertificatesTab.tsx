@@ -6,8 +6,11 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { staggerContainer } from "@/theme/motion";
 import { CertificateCard } from "@/features/certificates/CertificateCard";
 import { CertificateLightbox } from "@/features/certificates/CertificateLightbox";
+import { useTabStaggerInitial } from "@/components/transitions/tabStagger";
 
 export function CertificatesTab() {
+  // Skipped while a dark draw or deal pops the cards in itself.
+  const staggerInitial = useTabStaggerInitial();
   const [openId, setOpenId] = useState<string | null>(null);
   const open = certificates.find((c) => c.id === openId) ?? null;
 
@@ -21,7 +24,7 @@ export function CertificatesTab() {
         <EmptyState title="No certificates listed yet" />
       ) : (
         <motion.div
-          initial="initial"
+          initial={staggerInitial}
           animate="enter"
           variants={staggerContainer}
           className="grid grid-cols-1 gap-5 sm:grid-cols-2"

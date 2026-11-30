@@ -7,6 +7,7 @@ import {
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -23,6 +24,13 @@ import {
 import { MapDetail } from "@/features/map/MapDetail";
 import { TabIcon } from "@/components/ui/TabIcon";
 import { mapScreenVariants } from "@/theme/motion";
+import { darkMapScreenVariants } from "@/theme/darkMotion";
+import { useThemeStore } from "@/store/useThemeStore";
+import {
+  assembleMapUI,
+  mapOpenedByUser,
+  playDarkSpin,
+} from "@/components/transitions/darkSpin";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /** How far the map zooms toward the chosen pin before handing over. */
@@ -72,6 +80,9 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
   const [travelId, setTravelId] = useState<TabId | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
+  // Theme saved at open: dark gets the starburst spin (darkSpin.ts),
+  // light keeps mapScreenVariants untouched.
+  const [dark] = useState(() => useThemeStore.getState().theme === "dark");
 
   // Mouse-first: a fine pointer gets hover affordances and click-to-travel.
   // Touch keeps select-then-confirm, because there is no hover to preview with.
@@ -170,6 +181,32 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
     },
     [closing, reducedMotion, onClose],
   );
+
+  // Dark spin: clockwise as the map opens, counter-clockwise as it starts to
+  // leave (Close, Esc, travel), with the UI staggering in after the swap or
+  // out before it. None on the low tier (it crossfades) or with reduced
+  // motion, and no open spin when page load opened the map. The high tier
+  // gets every layer; medium the burst alone. Both read once, at open.
+  const spinOn = dark && !reducedMotion && tier !== "low";
+  const [spinOpen] = useState(mapOpenedByUser);
+  const [layeredSpin] = useState(() => tier === "high");
+  // Layout effect: the parts are hidden before the first paint.
+  useLayoutEffect(() => {
+    if (!spinOn || !spinOpen || transitioning || !dialogRef.current) return;
+    const cancelSpin = playDarkSpin(true, layeredSpin);
+    const finishUI = assembleMapUI(dialogRef.current, "in");
+    // Leaving mid-open: drop the open spin, show the UI so it can stagger out.
+    return () => {
+      cancelSpin();
+      finishUI();
+    };
+  }, [spinOn, spinOpen, transitioning, layeredSpin]);
+  useEffect(() => {
+    if (!spinOn || !transitioning || !dialogRef.current) return;
+    // Not cancelled: both outlive this screen, which unmounts at the swap.
+    playDarkSpin(false, layeredSpin);
+    assembleMapUI(dialogRef.current, "out");
+  }, [spinOn, transitioning, layeredSpin]);
 
   const handleAnimationComplete = useCallback(
     (definition: AnimationDefinition) => {
@@ -275,7 +312,10 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
       {...(reducedMotion
         ? {}
         : {
-            variants: mapScreenVariants,
+            variants: dark ? darkMapScreenVariants : mapScreenVariants,
+            custom: dark
+              ? { low: tier === "low", instantOpen: !spinOpen }
+              : undefined,
             initial: "initial" as const,
             animate: traveling
               ? ("travel" as const)

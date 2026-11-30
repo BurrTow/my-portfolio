@@ -9,6 +9,8 @@ export function Panel({
 }) {
   return (
     <div
+      // Dark draw/deal pop this in (darkCards.ts stageDarkPage).
+      data-stagger="item"
       className={`bladed [--fill:theme(colors.p3-black.panel)] ${className}`}
     >
       {children}
