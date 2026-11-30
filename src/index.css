@@ -584,25 +584,18 @@
   }
 }
 
-/* Large panels (Card pop={false}, the About cards): a subtle 2px lift, no
-   scale or tilt, on the theme's tokens: overshoot in, plain ease out. The
-   border shifts to the accent in Card itself, so reduced motion keeps that
-   and loses only the lift. Keyboard focus inside the panel lifts it too. */
-@media (prefers-reduced-motion: no-preference) {
-  .card-rest {
-    transition: transform var(--motion-base) var(--motion-ease-exit);
-  }
-  .card-rest:focus-visible,
-  .card-rest:has(:focus-visible) {
-    transform: translateY(-2px);
-    transition-timing-function: var(--motion-ease);
-  }
+/* Wide panels (Card `wide`, the About cards): the same hover at a smaller
+   scale, so their edges don't jump. Keyboard focus inside one (the email
+   button) lifts it like a focused card. */
+.card-pop-wide {
+  --card-scale: 1.01;
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .card-rest:hover {
-    transform: translateY(-2px);
+@media (prefers-reduced-motion: no-preference) {
+  .card-pop-wide:has(:focus-visible) {
+    transform: translateY(var(--card-lift)) scale(var(--card-scale));
     transition-timing-function: var(--motion-ease);
+    z-index: 10;
   }
 }
 
