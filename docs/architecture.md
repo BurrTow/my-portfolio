@@ -124,13 +124,14 @@ Each transition is deliberately distinct:
   are passive and read-only, so card hovers, the demo carousel and the
   lightbox are untouched.
 
-  Every dark tab change is one move, the PULL: the old page tucks back
-  (0.94, onto the top resting pose) while the new page, carrying its content,
-  slides out from behind the deck to the right (drifting down moving down
-  the nav, up moving up), moves in front at the peak while the tucking old
-  page still covers the overlap (so it never pops through), and swings back
-  over to the front; the old page then fades into the resting card under it,
-  so the deck is page + 2 resting cards again. Below 768px or on touch it is
+  Every dark tab change is one move, the PULL: the old page tucks back out
+  of the way (0.94, onto the top resting pose, done by 150ms) and fades into
+  the resting card under it, so the deck is page + 2 resting cards again.
+  The new page, carrying its content, slides out from behind the deck to the
+  side (drifting down moving down the nav, up moving up), lifts toward the
+  viewer (1.04, 7px up) and moves in front of the deck mid-lift, travels over
+  the deck to the front fully in view, and seats with no overshoot and a
+  tiny press, ending at `transform: none` so its text is crisp. Below 768px or on touch it is
   the SLIDE: the old page slides out one side and the new one in from the
   other, with no deck.
 
@@ -139,7 +140,8 @@ Each transition is deliberately distinct:
   re-renders, with media as dark placeholders. `SliceTransition` brings the
   new page in (`darkPullVariants`, `darkSlideVariants`), and its ref
   (`stageDarkPage`) pops the `data-stagger="heading"` element and each
-  `data-stagger="item"` (on `SectionHeading`, `Card`, `Panel`) in 22ms apart
+  `data-stagger="item"` (on `SectionHeading`, `Card`, `Panel`) in once it
+  has seated (15ms apart; 22ms on the mobile slide)
   while it settles; the tabs skip their own entrance stagger meanwhile
   ([`tabStagger.ts`](../src/components/transitions/tabStagger.ts)), and holds iframes and videos behind a dark page-outline
   placeholder until it lands, then fades them in. In dark the nav rail's
@@ -165,10 +167,14 @@ Each transition is deliberately distinct:
   inline-SVG starburst (uneven crossed blades around an open centre, an
   off-white frame with a thin near-black edge, a static off-white-to-near-black
   blade gradient, one red accent) winds back 10°, whips round as it grows,
-  squashes slightly at top speed, holds 25ms at its peak, and leaves. On the
-  high tier an outline echo trails it by 50ms, five framed shards fly out
-  along the spin and four streaks flash at its fastest (11 elements, one
-  layer, ~490ms); the medium tier draws the burst alone. The scene swaps
+  squashes slightly at top speed, holds 25ms at its peak, and leaves, with a
+  half-size inner burst counter-rotating inside it 35ms behind, like gears.
+  On a desktop at the high tier more layers add depth: an outline echo 50ms
+  behind, two faint afterimages trailing it while it is fastest, a
+  shockwave ring bursting out at the hit, a narrow red band cutting across
+  behind the bursts, five framed shards and four streaks along the spin, and
+  five star sparks popping out on the exit (21 elements, one layer, ~490ms).
+  The medium tier, phones and touch draw the two bursts alone. The scene swaps
   during the hold, at 200ms: the map UI assembles after it (header, the
   destinations ~27ms apart, the map, the controls bar, readable by ~350ms)
   or staggers out before it. The spin plays only when the visitor opens the
@@ -181,8 +187,8 @@ full-screen colour, a full panel of white or near-white, or a shape covering
 more than ~40% of the viewport, and the largest-coverage moment lasts under
 ~80ms. The starburst was sized against this by rasterising it at every frame
 on a desktop and a phone viewport, every layer together: the silhouette never
-covers more than ~26%, and times opacity it peaks at ~17-20% at the swap,
-within 90% of that for ~70-75ms.
+covers more than ~31% (desktop) / ~37% (phone), and times opacity it peaks at
+~25% / ~30% around the swap, within 90% of that for 40-50ms.
 
 ## Map interaction
 

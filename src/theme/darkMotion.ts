@@ -79,35 +79,47 @@ export const deckPose = ({ x, y, rotate }: { x: number; y: number; rotate: numbe
 export const DARK_CARD_FADE_SEC = 0.15;
 
 /**
- * PULL (desktop): the new page starts behind the deck (z 0, under the
- * resting cards), slides out to the right while the old page tucks back
- * over it, moves in front at the peak while the old page still covers the
- * overlap, then swings over to the front, overshooting on the way in only.
- * custom: { dir: 1 down the nav / -1 up, drift: the peak's vertical px }.
- * It mounts about a frame after the change, hence the delay.
+ * PULL (desktop), ms from the tab being set; the page mounts ~16ms in:
+ *   30-170   slides out from behind the deck (z 0) to the side, drifting
+ *            the nav's way and tilting 5deg, at 0.94
+ *   170-230  lifts toward the viewer: up to 1.04 and 7px higher; it moves in
+ *            front of the deck at 200, mid-lift, so it reads as rising above
+ *            the stack
+ *   230-370  travels over the deck to the front along an arc, fully in view,
+ *            the tilt easing out, decelerating with no overshoot
+ *   370-430  seats: a tiny press (0.995 to 1) as it lands
+ * Every value ends at its default, so Framer Motion leaves `transform: none`
+ * and the text renders crisp. custom: { dir: 1 down the nav / -1 up,
+ * drift: the slide's vertical px, out: the slide's horizontal px }.
  */
-export const DARK_PULL_DELAY = 0.014;
-export const DARK_PULL_SEC = 0.32;
-/** Fraction of the move spent sliding out; the rest swings it back. */
-const PULL_PEAK = 0.5;
-type PullCustom = { dir: number; drift: number };
+const PULL_MOUNT_MS = 16;
+const PULL_MS = [30, 170, 230, 370];
+/** When the page is seated, in seconds from the tab being set. */
+export const DARK_PULL_SEATED = 0.43;
+const PULL_SWAP = 0.2;
+const pullSpan = DARK_PULL_SEATED * 1000 - PULL_MOUNT_MS;
+const pullTimes = [0, ...PULL_MS.map((ms) => (ms - PULL_MOUNT_MS) / pullSpan), 1];
+/** The settle: a smooth stop with no overshoot or wobble. */
+const SEAT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+type PullCustom = { dir: number; drift: number; out: number };
 export const darkPullVariants: Variants = {
-  initial: { x: "0%", y: 0, rotate: 0, scale: 0.94, zIndex: 0 },
-  enter: ({ dir, drift }: PullCustom) => {
-    const timing = { delay: DARK_PULL_DELAY, duration: DARK_PULL_SEC, times: [0, PULL_PEAK, 1] };
+  initial: { x: 0, y: 0, rotate: 0, scale: 0.94, zIndex: 0 },
+  enter: ({ dir, drift, out }: PullCustom) => {
+    const timing = { duration: pullSpan / 1000, times: pullTimes };
     return {
-      x: ["0%", "35%", "0%"],
-      y: [0, drift, 0],
-      rotate: [0, 5 * dir, 0],
-      scale: [0.94, 0.94, 1],
+      //    mount  slide out  lifted         travelled  seated
+      x: [0, 0, out, out, 0, 0],
+      y: [0, 0, drift, drift - 7, 0, 0],
+      rotate: [0, 0, 5 * dir, 4 * dir, 0, 0],
+      scale: [0.94, 0.94, 0.94, 1.04, 0.995, 1],
       zIndex: 4,
       transition: {
         ...timing,
-        ease: ["easeOut", MOTION_TOKENS.dark.ease],
-        // A softer return than x's, so the path out and back is an arc.
-        y: { ...timing, ease: ["easeOut", "easeInOut"] },
-        // In front at the peak, all at once (see darkCards.ts).
-        zIndex: { delay: DARK_PULL_DELAY + DARK_PULL_SEC * PULL_PEAK, duration: 0 },
+        ease: ["linear", "easeOut", "easeOut", SEAT, "easeOut"],
+        // A different curve from x on the way back, so the path is an arc.
+        y: { ...timing, ease: ["linear", "easeOut", "easeOut", "easeInOut", "easeOut"] },
+        // In front mid-lift, all at once.
+        zIndex: { delay: PULL_SWAP - PULL_MOUNT_MS / 1000, duration: 0 },
       },
     };
   },

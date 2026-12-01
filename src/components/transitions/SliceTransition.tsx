@@ -22,6 +22,7 @@ import { isTravel } from "@/components/transitions/tabChangeKind";
 import {
   isCompact,
   navDirection,
+  pullDistance,
   stageDarkPage,
 } from "@/components/transitions/darkCards";
 import { TabStaggerSilenced } from "@/components/transitions/tabStagger";
@@ -111,14 +112,15 @@ export function SliceTransition({
           // Pull and slide: the heading and cards pop in while the page
           // settles, and media waits behind a placeholder until it lands.
           ref={cardMove ? stageDarkPage : undefined}
-          // Light's enter reads the light tokens, as before. The pull drifts
-          // down (1) or up (-1) the nav's way, 4% of the screen at its peak;
+          // Light's enter reads the light tokens, as before. The pull slides
+          // out 35% of the page's width (measured when the tab was set),
+          // drifting down (1) or up (-1) the nav's way, 4% of the screen;
           // the slide comes in from that side.
           custom={
             base === sliceVariants
               ? MOTION_TOKENS.light
               : base === darkPullVariants
-                ? { dir, drift: dir * 0.04 * window.innerHeight }
+                ? { dir, drift: dir * 0.04 * window.innerHeight, out: pullDistance() }
                 : base === darkSlideVariants
                   ? dir
                   : undefined

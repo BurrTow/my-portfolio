@@ -6,8 +6,7 @@ import { MOTION_TOKENS } from "@/theme/motionTokens";
 import { isTravel } from "@/components/transitions/tabChangeKind";
 import {
   DARK_CARD_FADE_SEC,
-  DARK_PULL_DELAY,
-  DARK_PULL_SEC,
+  DARK_PULL_SEATED,
   DARK_SLIDE_DELAY,
   DARK_SLIDE_SEC,
   restingPose,
@@ -19,21 +18,19 @@ const bleed = () => (window.matchMedia("(min-width: 768px)").matches ? 16 : 8);
 
 /**
  * PULL timeline (desktop), ms from the tab being set; the new page mounts
- * about a frame (16ms) later:
- *   0-170    the old page's copy, in front of everything, tucks back: it
- *            shrinks to 0.94 and drops onto the top resting card's pose,
- *            accelerating
- *   30-190   the new page, carrying its content, slides out from behind the
- *            deck to the right, tilting 5deg (drifting down moving down the
- *            nav, up moving up)
- *   190      it moves in front of the resting cards: the old page's copy
- *            still covers the whole overlap, so nothing pops through
- *   190-270  the copy fades into the top resting card under it, and is
- *            removed; the deck is page + 2 resting cards again
- *   190-350  the new page swings back over to the front, overshooting
- *            slightly on the way in only
- *   280-500  heading, then each item, pops in 22ms apart as it settles
- *   ~350-500 iframes and videos fade in over their placeholders
+ * about a frame (16ms) later. The new page's own path is darkPullVariants':
+ *   0-150    the old page's copy tucks back out of the way: it shrinks to
+ *            0.94 and drops onto the top resting card's pose, accelerating
+ *   150-190  it fades into the top resting card under it, and is removed;
+ *            the deck is page + 2 resting cards again
+ *   30-170   the new page, carrying its content, slides out from behind the
+ *            deck to the side, the nav's way
+ *   170-230  it lifts toward the viewer and moves in front of the deck
+ *            mid-lift (200)
+ *   230-370  it travels over the deck to the front, fully in view
+ *   370-430  it seats with a tiny press, then rests at transform: none
+ *   370-520  heading, then each item, pops in 15ms apart
+ *   ~430-530 iframes and videos fade in over their placeholders
  * Moving elements: the old page's copy and the new page. The resting cards
  * hold still (RestingDeck reads deckBusy).
  *
@@ -42,20 +39,33 @@ const bleed = () => (window.matchMedia("(min-width: 768px)").matches ? 16 : 8);
  *   ~76-296  the new page slides in from the other side
  *   ~216-436 heading and items pop in; ~296-446 media fades in
  */
-const TUCK_SEC = 0.17;
+const TUCK_SEC = 0.15;
 const TUCK: [number, number, number, number] = [0.55, 0, 1, 0.45];
-const COPY_FADE = { delay: 0.19, duration: 0.08 };
-const PULL_POPS_AT = 0.28;
+const COPY_FADE = { delay: 0.15, duration: 0.04 };
+/**
+ * Pops and media fade per transition: when the pops start, their spacing,
+ * how many get their own slot, each pop's fade and move, and the media fade
+ * (all seconds).
+ */
+const PULL_STAGE = { at: 0.37, step: 0.015, slots: 5, fade: 0.07, move: 0.08, media: 0.1 };
+const SLIDE_STAGE = {
+  at: 0.2,
+  step: 0.022,
+  slots: 6,
+  fade: 0.08,
+  move: 0.09,
+  media: MOTION_TOKENS.dark.duration.fast,
+};
 const SLIDE_OUT_SEC = 0.18;
-const SLIDE_POPS_AT = 0.2;
-
-const POP_STEP_SEC = 0.022;
-const POP_SLOTS = 6;
 
 /** The new page's pops and media fade, set by the transition that started. */
 let stageFrom = -Infinity;
-let popsAt = 0;
+let stage = PULL_STAGE;
+/** Media fades in this long after the new page mounts. */
 let landsAt = 0;
+/** How far the pull slides the new page out: 35% of the page's width. */
+let pullOut = 0;
+export const pullDistance = () => pullOut;
 /** Until when a pull owns the deck (RestingDeck holds still meanwhile). */
 let busyUntil = 0;
 export const deckBusy = () => performance.now() < busyUntil;
@@ -119,9 +129,11 @@ function pageCopy(page: HTMLElement) {
  */
 function playPull(page: HTMLElement) {
   stageFrom = performance.now();
-  busyUntil = stageFrom + (DARK_PULL_DELAY + DARK_PULL_SEC) * 1000;
-  popsAt = PULL_POPS_AT;
-  landsAt = DARK_PULL_DELAY + DARK_PULL_SEC;
+  busyUntil = stageFrom + DARK_PULL_SEATED * 1000;
+  stage = PULL_STAGE;
+  landsAt = DARK_PULL_SEATED - 0.016;
+  // Read by SliceTransition in the render this update triggers.
+  pullOut = 0.35 * page.offsetWidth;
 
   const { layer, box } = pageCopy(page);
   animate(box, { ...restingPose(0, deckHeight(page)), scale: 0.94 }, { duration: TUCK_SEC, ease: TUCK });
@@ -135,7 +147,7 @@ function playPull(page: HTMLElement) {
  */
 function playSlide(page: HTMLElement, dir: number) {
   stageFrom = performance.now();
-  popsAt = SLIDE_POPS_AT;
+  stage = SLIDE_STAGE;
   landsAt = DARK_SLIDE_DELAY + DARK_SLIDE_SEC;
 
   const { layer, box } = pageCopy(page);
@@ -168,21 +180,21 @@ function playFade(page: HTMLElement) {
 export function stageDarkPage(content: HTMLElement | null) {
   if (!content) return;
   const elapsed = (performance.now() - stageFrom) / 1000;
-  if (elapsed > popsAt) return;
+  if (elapsed > stage.at) return;
 
   const heading = content.querySelector<HTMLElement>('[data-stagger="heading"]');
   const found = Array.from(content.querySelectorAll<HTMLElement>('[data-stagger="item"]'));
   // An item inside another (a card in a panel) rides with its outer one.
   const items = found.filter((el) => !found.some((o) => o !== el && o.contains(el)));
   (heading ? [heading, ...items] : items).forEach((el, i) => {
-    const delay = Math.max(0, popsAt + Math.min(i, POP_SLOTS) * POP_STEP_SEC - elapsed);
+    const delay = Math.max(0, stage.at + Math.min(i, stage.slots) * stage.step - elapsed);
     el.style.opacity = "0";
     Promise.all([
-      animate(el, { opacity: [0, 1] }, { delay, duration: 0.08, ease: "easeOut" }),
+      animate(el, { opacity: [0, 1] }, { delay, duration: stage.fade, ease: "easeOut" }),
       animate(
         el,
         { y: [10, 0], scale: [0.97, 1] },
-        { delay, duration: 0.09, ease: MOTION_TOKENS.dark.ease },
+        { delay, duration: stage.move, ease: MOTION_TOKENS.dark.ease },
       ),
     ]).then(() => {
       el.style.opacity = "";
@@ -193,7 +205,7 @@ export function stageDarkPage(content: HTMLElement | null) {
   // landsAt is measured from the page's mount, which is now.
   const fade = {
     delay: landsAt,
-    duration: MOTION_TOKENS.dark.duration.fast,
+    duration: stage.media,
     ease: "easeOut" as const,
   };
   content.querySelectorAll<HTMLElement>("iframe, video").forEach((media) => {

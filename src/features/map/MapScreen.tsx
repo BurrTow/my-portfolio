@@ -185,11 +185,17 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
   // Dark spin: clockwise as the map opens, counter-clockwise as it starts to
   // leave (Close, Esc, travel), with the UI staggering in after the swap or
   // out before it. None on the low tier (it crossfades) or with reduced
-  // motion, and no open spin when page load opened the map. The high tier
-  // gets every layer; medium the burst alone. Both read once, at open.
+  // motion, and no open spin when page load opened the map. Both read once,
+  // at open.
   const spinOn = dark && !reducedMotion && tier !== "low";
   const [spinOpen] = useState(mapOpenedByUser);
-  const [layeredSpin] = useState(() => tier === "high");
+  // Layers only on a desktop at the high tier; phones and touch get the two
+  // bursts. Read once, so nothing changes mid-spin.
+  const [layeredSpin] = useState(
+    () =>
+      tier === "high" &&
+      !window.matchMedia("(max-width: 767px), (pointer: coarse)").matches,
+  );
   // Layout effect: the parts are hidden before the first paint.
   useLayoutEffect(() => {
     if (!spinOn || !spinOpen || transitioning || !dialogRef.current) return;
