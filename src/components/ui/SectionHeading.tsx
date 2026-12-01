@@ -33,8 +33,8 @@ export function SectionHeading({
   // During a dark tab change the reveal waits for the card to seat, and
   // darkCards.ts plays it then.
   const revealInitial = useTabStaggerInitial();
-  // Light: letters rise from just below after the bar sweep, and the
-  // underline draws in (lightMotion.ts). Dark keeps the shared reveal.
+  // Light: letters rise from just below and the underline draws in
+  // (lightMotion.ts). Dark keeps the shared reveal.
   const light = useThemeStore((s) => s.theme) === "light";
 
   return (
@@ -71,7 +71,8 @@ export function SectionHeading({
         {light && !reducedMotion ? (
           <motion.span
             className="absolute -bottom-1 left-0 h-1.5 w-2/3 origin-left bg-p3-red"
-            initial={{ scaleX: 0 }}
+            // The light flip draws it itself once the card lands.
+            initial={revealInitial === false ? false : { scaleX: 0 }}
             animate={{ scaleX: 1 }}
             transition={LIGHT_UNDERLINE}
           />

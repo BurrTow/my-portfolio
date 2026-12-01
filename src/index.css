@@ -686,33 +686,223 @@
   }
 }
 
-/* Light card hover sheen: a soft white band glides across the card once as
-   it lifts. It is the inner .notched span's ::after (dark uses that for its
-   red bottom bar, scoped to dark), so the card's own shape clips it and it
-   never spills outside. A static gradient moved by translateX: the hovered
-   state carries the 450ms glide, the resting state none, so leaving the hover
-   snaps it back off the left edge unseen. Once per hover-in, never on
-   hover-out, never looping. Focus gets the lift without it; reduced motion
-   gets none. Visible on the hovered card's pale-blue fill. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :root[data-theme="light"] .card-slash::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image: linear-gradient(
-      105deg,
-      transparent 38%,
-      rgb(255 255 255 / 0.55) 50%,
-      transparent 62%
-    );
-    transform: translateX(-100%);
+/* Light card hover: the dark red bar's mirror, in #1269cc. A bar grows
+   along the card's whole bottom edge, over the border line, as the card
+   lifts. It is the inner .notched span's ::after, so the card's own shape
+   trims both ends; scaleX from the left edge keeps that end pinned, and the
+   hover-in overshoot (a calm one, light's own) only runs past the right
+   edge, where the same shape clips it; the way back never overshoots.
+   Hover with a fine pointer, and keyboard focus (the card, the repo link
+   around it, focus inside an About panel). Not gated on reduced motion: the
+   global rule there makes it a plain colour change, with no lift.
+   LightCardRipple adds the entry ripple under it. */
+:root[data-theme="light"] .card-slash::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: -1;
+  width: 100%;
+  height: 6px;
+  background-color: #1269cc;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--motion-fast) var(--motion-ease-exit);
+}
+
+:root[data-theme="light"] .group:focus-visible .card-slash::after,
+:root[data-theme="light"] :focus-visible > .group .card-slash::after,
+:root[data-theme="light"] .card-pop-wide:has(:focus-visible) .card-slash::after {
+  transform: scaleX(1);
+  transition-timing-function: cubic-bezier(0.3, 1.3, 0.6, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="light"] .group:hover .card-slash::after {
+    transform: scaleX(1);
+    transition-timing-function: cubic-bezier(0.3, 1.3, 0.6, 1);
+  }
+}
+
+/* Light tarot card (TarotFrame): one opaque card behind the tab content,
+   reaching --card-bleed past it like the dark page card, so the layout never
+   moves. z -1 in the root context: above the background (-10), under every
+   content card. A double rule: 2px outer, a --tarot-gap, 1px inner. The
+   ornaments all stay inside the bleed (or outside the card), so none sits
+   under text: the corner pieces fill the bleed's corner squares, the numeral
+   cartouche breaks the top rule at its centre and the foot ornament the
+   bottom one. Below 768px: the double rule and the cartouche only. Framer
+   Motion writes `transform` on the frame and ornaments (the desktop
+   parallax), so centring is by margin and mirroring is on the inner svg. */
+:root[data-theme="light"] [role="tabpanel"] {
+  position: relative;
+}
+
+:root[data-theme="light"] .tarot-frame {
+  --tarot-gap: 3px;
+  position: absolute;
+  inset: calc(-1 * var(--card-bleed));
+  z-index: -1;
+  pointer-events: none;
+  color: #1269cc;
+  background-color: #f7fbff;
+  border: 2px solid #1269cc;
+}
+
+/* Inner rule. */
+:root[data-theme="light"] .tarot-frame::before {
+  content: "";
+  position: absolute;
+  inset: var(--tarot-gap);
+  border: 1px solid #6d9ac7;
+}
+
+:root[data-theme="light"] .tarot-corner,
+:root[data-theme="light"] .tarot-foot,
+:root[data-theme="light"] .tarot-shine {
+  display: none;
+}
+
+/* Centred on the outer rule's top edge (mobile) or its middle (desktop),
+   so it never reaches the content. */
+:root[data-theme="light"] .tarot-numeral {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 45px;
+  height: 16px;
+  margin-left: -22.5px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+}
+
+:root[data-theme="light"] .tarot-float {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+:root[data-theme="light"] .tarot-float > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+:root[data-theme="light"] .tarot-float > span {
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  :root[data-theme="light"] .tarot-frame {
+    --tarot-gap: 5px;
   }
 
-  :root[data-theme="light"] .group:hover .card-slash::after {
-    transform: translateX(100%);
-    transition: transform 450ms var(--motion-ease);
+  /* Over the rules' corners, from the card's outer edge. */
+  :root[data-theme="light"] .tarot-corner {
+    display: block;
+    position: absolute;
+    width: 16px;
+    height: 16px;
+  }
+  :root[data-theme="light"] .tarot-corner > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  :root[data-theme="light"] .tarot-tl { top: -2px; left: -2px; }
+  :root[data-theme="light"] .tarot-tr { top: -2px; right: -2px; }
+  :root[data-theme="light"] .tarot-bl { bottom: -2px; left: -2px; }
+  :root[data-theme="light"] .tarot-br { bottom: -2px; right: -2px; }
+  :root[data-theme="light"] .tarot-tr > svg { transform: scaleX(-1); }
+  :root[data-theme="light"] .tarot-bl > svg { transform: scaleY(-1); }
+  :root[data-theme="light"] .tarot-br > svg { transform: scale(-1); }
+
+  /* Shimmer: a strip over each side of the outer rule, clipping a soft band
+     (a static gradient, a white core fading through cyan, laid on the blue
+     rule only, so cyan sits on blue) that
+     TarotFrame slides along it by transform and lights by nearness. Only
+     the 2px line ever shows it, never the content. */
+  :root[data-theme="light"] .tarot-shine {
+    display: block;
+    position: absolute;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  :root[data-theme="light"] .tarot-shine-t,
+  :root[data-theme="light"] .tarot-shine-b {
+    left: -2px;
+    right: -2px;
+    height: 2px;
+  }
+  :root[data-theme="light"] .tarot-shine-t { top: -2px; }
+  :root[data-theme="light"] .tarot-shine-b { bottom: -2px; }
+  :root[data-theme="light"] .tarot-shine-l,
+  :root[data-theme="light"] .tarot-shine-r {
+    top: -2px;
+    bottom: -2px;
+    width: 2px;
+  }
+  :root[data-theme="light"] .tarot-shine-l { left: -2px; }
+  :root[data-theme="light"] .tarot-shine-r { right: -2px; }
+  :root[data-theme="light"] .tarot-shine > span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+  }
+  :root[data-theme="light"] .tarot-shine-t > span,
+  :root[data-theme="light"] .tarot-shine-b > span {
+    width: 240px;
+    height: 100%;
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      rgb(81 238 252 / 0.7) 30%,
+      #ffffff 50%,
+      rgb(81 238 252 / 0.7) 70%,
+      transparent
+    );
+  }
+  :root[data-theme="light"] .tarot-shine-l > span,
+  :root[data-theme="light"] .tarot-shine-r > span {
+    width: 100%;
+    height: 240px;
+    background-image: linear-gradient(
+      180deg,
+      transparent,
+      rgb(81 238 252 / 0.7) 30%,
+      #ffffff 50%,
+      rgb(81 238 252 / 0.7) 70%,
+      transparent
+    );
+  }
+
+  :root[data-theme="light"] .tarot-numeral {
+    top: -11px;
+    width: 56px;
+    height: 20px;
+    margin-left: -28px;
+    font-size: 10px;
+  }
+
+  /* Centred on the outer rule, clear of the inner one. */
+  :root[data-theme="light"] .tarot-foot {
+    display: block;
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    width: 40px;
+    height: 10px;
+    margin-left: -20px;
+  }
+  :root[data-theme="light"] .tarot-foot > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 }
 

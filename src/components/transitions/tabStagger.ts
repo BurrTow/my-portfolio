@@ -4,9 +4,9 @@ import { staggerContainer } from "@/theme/motion";
 import { lightStaggerContainer } from "@/theme/lightMotion";
 
 /**
- * True while a dark pull or slide brings the page in. Its own pops
- * (stageDarkPage) then animate each heading and card once, so the tabs skip
- * their own entrance stagger. Never true in light.
+ * True while a dark pull or slide, or the light flip, brings the page in. Its
+ * own reveal (stageDarkPage, stageLightPage) then animates each heading and
+ * card once, so the tabs skip their own entrance stagger.
  */
 export const TabStaggerSilenced = createContext(false);
 
@@ -16,7 +16,7 @@ export const useTabStaggerInitial = () =>
 
 /**
  * A tab's stagger container's `variants`: light's items drift up softly
- * after the bar sweep (lightMotion.ts); dark keeps the shared container.
+ * (lightMotion.ts); dark keeps the shared container.
  */
 export const useTabStaggerContainer = () =>
   useThemeStore((s) => s.theme) === "light" ? lightStaggerContainer : staggerContainer;

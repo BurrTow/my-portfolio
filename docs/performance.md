@@ -17,7 +17,11 @@ before anything heavy renders:
 These signals are coarse and partly unavailable — `deviceMemory` is Chromium
 only, `hardwareConcurrency` can be clamped for privacy, and neither says
 anything about the GPU or thermal state. So this is a starting bucket, not a
-verdict. If there is no signal at all it stays cautious rather than optimistic.
+verdict. With no usable core count a desktop starts at `high` and the frame
+monitor corrects it; a phone starts at `mid`. Brave's count is treated as
+missing: its fingerprinting protection reports a random value from 2 up to
+the real one, fixed for the session, so a 12-core desktop landed on `high`,
+`mid` or `low` at random (and with `mid`, on the phone transitions).
 
 ## The frame monitor
 
@@ -31,6 +35,9 @@ corrects the guess.
 | `SLOW_FRAME_MS` | 25 | ~40fps. Above this per frame, the device is not keeping up. |
 | `SLOW_RATIO` | 0.35 | Fraction of slow frames in a window that counts as "consistently" slow. |
 | `WINDOW` | 45 | Rolling sample size. |
+| `QUIET_MS` | 900 | Frames this soon after a tab change, the map opening or closing, a theme switch or a return to the tab are not sampled: transitions are the busiest moments, not the steady state. |
+| `SMOOTH_RATIO` | 0.05 | A window with at most this fraction of slow frames counts as recovered. |
+| `MAX_UPGRADES` | 2 | One full recovery's worth of steps per session, so the tier cannot see-saw. |
 
 It judges by the **proportion** of slow frames rather than a mean: one stall
 while fonts land should not condemn a device, but a third of frames missing
@@ -39,6 +46,9 @@ would force reflow and starve the loop doing the measuring, making a healthy
 page look slow.
 
 Monitoring is held until the intro finishes, for the warmup reason above.
+After a downgrade it keeps watching idle frames, and when they recover it
+steps back up (`upgrade`), in reverse order and never past the static guess
+(`ceiling`), at most once per session; a second slowdown stays down.
 
 ## The degradation ladder
 
@@ -51,7 +61,8 @@ Monitoring is held until the intro finishes, for the warmup reason above.
 navigation. The tier only takes motion away. Its inputs are unreliable too:
 Brave's fingerprinting protection alters the core count, and an earlier rule
 that dropped the illustration on `low` hid the map from Brave users on iPhone.
-Missing or invalid core and memory values count as `mid`.
+Missing or invalid core values count as `high` on a desktop, `mid` on a
+phone; Brave's core count always counts as missing.
 
 Dev-only handles exist for exercising each tier without faking hardware:
 

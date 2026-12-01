@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { motion, useTransform } from "framer-motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useDocumentVisible } from "@/hooks/useDocumentVisible";
 import { usePerfStore } from "@/store/usePerfStore";
 import { useThemeStore } from "@/store/useThemeStore";
 import { useUIStore } from "@/store/useUIStore";
 import { LightBubbles } from "@/components/layout/LightBubbles";
+import { useLightPanelParallax } from "@/components/layout/useLightPanelParallax";
 
 /**
  * Subtle drifting diagonal stripes behind the UI.
@@ -35,11 +37,20 @@ export function BackgroundFX() {
   const visible = useDocumentVisible();
   const [touch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const ambient = light && !reducedMotion && !touch && !mapOpen && visible;
+  // Light, high tier: with the mouse over the blue panel, its stripes shift
+  // up to 8px against the cursor and the bubbles up to 16px with it, so they
+  // read as two depths; both ease back when it leaves.
+  const panel = useRef<HTMLDivElement>(null);
+  const { nx, ny } = useLightPanelParallax(panel, ambient && tier === "high");
+  const stripeX = useTransform(nx, (v) => v * -8);
+  const stripeY = useTransform(ny, (v) => v * -8);
+  const bubbleX = useTransform(nx, (v) => v * 16);
+  const bubbleY = useTransform(ny, (v) => v * 16);
   const stripes = light && (
-    <span
-      aria-hidden
-      className={`light-stripes ${ambient && backgroundFx ? "is-drifting" : ""}`}
-    />
+    // Oversized by the most it shifts, so no edge ever shows.
+    <motion.span aria-hidden className="absolute -inset-2" style={{ x: stripeX, y: stripeY }}>
+      <span className={`light-stripes ${ambient && backgroundFx ? "is-drifting" : ""}`} />
+    </motion.span>
   );
 
   return (
@@ -52,7 +63,10 @@ export function BackgroundFX() {
           xl the content column reaches far enough right that heading text
           would land on the blue, so it shrinks to a corner behind the toggle
           and Map button. Cards may overlap either; they are opaque. */}
-      <div className="split-blue absolute inset-y-0 right-0 hidden w-[var(--blue-width)] [--split-h:100vh] xl:block">
+      <div
+        ref={panel}
+        className="split-blue absolute inset-y-0 right-0 hidden w-[var(--blue-width)] [--split-h:100vh] xl:block"
+      >
         {stripes}
       </div>
       <div className="split-blue absolute right-0 top-0 h-[3.75rem] w-[9.5rem] [--split-h:3.75rem] md:h-16 md:[--split-h:4rem] xl:hidden">
@@ -69,7 +83,7 @@ export function BackgroundFX() {
           }}
         />
       </div>
-      {ambient && tier === "high" && <LightBubbles />}
+      {ambient && tier === "high" && <LightBubbles x={bubbleX} y={bubbleY} />}
     </div>
   );
 }

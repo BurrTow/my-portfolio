@@ -15,10 +15,13 @@ live underneath it.
 | Intro exit panels | 60 | `IntroExit` | only while the intro is leaving |
 | Title screen | 50 | `IntroSequence` | until dismissed or skipped |
 | Lightbox | 50 | `ImageLightbox` | while open (portalled to `body`) |
-| Tab wipe bars | 40 | `MaskWipe` | only during a tab change |
+| Tab overlay | 40 | `MaskWipe` | mounted per tab change; draws nothing (kept until removed from `App.tsx`) |
 | Map screen | 30 | `MapScreen` | while `mapOpen` |
 | Nav | 20 | `Nav` | always |
+| Light tab move (copy, glint, splash edge) | 5–6 | `lightFlip.ts` | only during a light nav change |
 | Tab content | 0 | `Shell` → `SliceTransition` | always |
+| Light tarot card | −1 | `TarotFrame` | light only, always |
+| Light tab sweep bars | −5 | `lightFlip.ts` (`playSweep`) | only during a light flip or splash |
 | Drifting stripes | −10 | `BackgroundFX` | always |
 
 ### Boot sequence
@@ -161,14 +164,13 @@ Each transition is deliberately distinct:
   Travel is told apart from a nav
   change by [`isTravel`](../src/components/transitions/tabChangeKind.ts):
   the map was open when the tab changed.
-- **`MaskWipe`** — skewed panels sweeping across, triggered by `navSeq`. It
-  owns the trigger and container and reads the theme once per wipe; the
-  visuals are [`LightWipe`](../src/components/transitions/LightWipe.tsx) (six
-  bars, the frozen reference) in light, and nothing in dark, which has its
-  own transitions (the card moves above, the spin below). Dark timing lives in
+- **`MaskWipe`** — the tab-change overlay's trigger (`navSeq`) and
+  container, over everything. It draws nothing: the old light bar sweep over
+  the page (`LightWipe`) has been removed, since every light nav change has
+  its own move, with a new sweep *behind* the card (below), and dark has
+  its own transitions (the card moves above, the spin below). It stays until
+  it is taken out of `App.tsx`. Dark timing lives in
   [`theme/darkMotion.ts`](../src/theme/darkMotion.ts). Reduced motion renders nothing.
-  Transform only, never clip-path: it spans the viewport, and clip-path is
-  paint.
 - **`mapScreenVariants`** — scale + fade. The map is a dialog opening *on top of*
   the page, not a content swap in the same slot, so it reads differently from
   tab navigation. Dark replaces it with the SPIN
@@ -212,26 +214,134 @@ same tier gating, the same rule that page load never animates.
   slightly unevenly so its outline flows like water. The map surfaces as it
   spreads (a smooth rise, no overshoot, readable by ~350ms) and sinks away on
   close. Mostly transparent, never a solid or dark fill. Travel has the wave
-  instead of the bar sweep (MaskWipe skips `LightWipe` for it). Low tier
+  (no tab sweep for travel). Low tier
   crossfades in ~150ms; reduced motion cuts.
-- **Tab changes: the bar sweep, plus** a 2px cyan glint on each blue bar's
-  leading edge (`LightWipe`; none on the red bar, none on the low tier).
-  As the bars clear, the new page follows them out (`lightMotion.ts`): the
-  heading's letters rise from just below and settle, the underline draws in
-  from left to right, then each card or panel drifts up 30ms apart, all on
-  the smooth light ease, readable by ~350ms. Dark keeps its own reveal
+- **The tarot card** ([`TarotFrame`](../src/components/layout/TarotFrame.tsx)):
+  the tab content sits on one opaque pale card (`#f7fbff`) with a double
+  rule (2px `#1269cc`, a 5px gap, 1px `#6d9ac7`), original ornamental
+  corner pieces (the outer rule stepping in, the inner one curling round a
+  small diamond), the section's Roman numeral (`TAROT_NUMERALS`, I Projects
+  to V About) in a pointed-end cartouche breaking the top rule at its
+  centre, and a small diamond-and-rules ornament breaking the bottom one;
+  all aria-hidden. It is a sibling of the content in the tab panel, reaching
+  `--card-bleed` past it at z −1 like the dark page card, so the layout
+  never moves and content cards paint over it; every ornament stays in the
+  bleed or outside the card, never under text. Below 768px: the double rule
+  (3px gap) and the cartouche, static.
+  On a desktop mouse at the high tier the frame alone comes alive; the
+  content never moves or tilts. A soft band (white core through cyan, a
+  static gradient moved by transform) slides along the outer rule with the
+  cursor, inside four 2px strips that clip it to the line, lit by how near
+  the cursor is; each ornament's thin cyan foil copy lights the same way.
+  The rules shift up to 1.5px toward the cursor and the ornaments up to 3px
+  (the corner motifs stop 3px short of the rules, an inlay, so the
+  difference never shows as a kink). The numeral drifts 1.5px up and down
+  over ~6.4s, the only idle motion. One passive mouse-only pointermove
+  listener writes MotionValues smoothed by the light spring; no React state
+  per move; the box is measured on resize only; pointerleave and window blur
+  ease it back to rest. Held still while the map is open, while a tab change
+  moves the card (`watchLightMove` in `lightFlip.ts`) and while the tab is
+  hidden. Static on touch, below 768px, on the mid and low tiers and with
+  reduced motion.
+- **Tab changes** ([`lightFlip.ts`](../src/components/transitions/lightFlip.ts),
+  timing in `lightMotion.ts`). As in dark, the old page is an inert copy
+  taken the moment the tab is set (media as light placeholders, ids
+  stripped), and the new page is there at once (`lightFlipVariants`,
+  `lightSplashVariants`, `lightCutVariants`).
+  - **FLIP** (desktop, high tier), calmer and longer than dark's moves, so
+    the turn itself is seen: the card lifts (6px up, 1.03, 0–110ms), turns
+    over, rotateY 180° on an even ease-in-out (`cubic-bezier(0.45, 0, 0.55,
+    1)`, under 25% of the turn in its first quarter, edge-on at ~380ms,
+    110–650ms), one way moving down the nav and the other moving up, then
+    settles flat and level (650–760ms, no wobble). Front face: the copy,
+    in a fixed layer clipped to the viewport; back face: the real tab panel,
+    turned away at once so the new page mounts unseen. Both turn around the
+    same screen point under a 1400px perspective (on the layer and on the
+    panel's parent), with `backface-visibility: hidden`, so the numeral
+    changes edge-on. A narrow band (a cyan core between soft blue edges, so
+    cyan only sits on blue) crosses the incoming face from edge-on, over
+    180ms (380–560ms), clipped to the card. On landing (760ms) the panel's
+    transform is cleared to none and the copy removed in the same callback.
+  - **SPLASH** (phones, touch, the mid tier): one irregular, wavy-edged
+    shape, like water spreading (`SPLASH_POINTS`: 22 points round a circle
+    whose radius swells and dips unevenly, the same points throughout),
+    grows from the new tab's nav item (the card's centre if none is on
+    screen) on the dark PULL's timing: over 480ms, growing only until it
+    covers the visible card (`coverScale`: the outline's own reach toward
+    every point of the card's edge, so none of the time is spent growing
+    off-screen), with the even ease-in-out (`cubic-bezier(0.45, 0, 0.55, 1)`)
+    on the share of the card covered rather than its size: ~12% covered in
+    the first quarter, ~90% by ~380ms. It turns 15° as it grows: the real
+    panel is clipped to it as a `polygon()`, the copy on top has the same
+    shape cut out (an even-odd `path()`), so the old page stays until
+    covered, even where the new page is shorter. A thin edge line (blue
+    band, cyan core: an SVG path of the same points, non-scaling stroke,
+    moved by its transform) follows the outline and fades over the last
+    40%. No round rings, nothing like the map's ripple. The numeral changes
+    as the splash passes.
+  - **SWEEP**, layered with both (`playSweep`, timing `LIGHT_SWEEP`): soft
+    blue bars cross the viewport *behind* the tarot card, in a fixed,
+    clipped layer at z −5 (over the background, under the card and its
+    copy), so they show in the card's margins and across the whole screen
+    while the flip is edge-on. They start the moment the tab is set, ahead
+    of the flip's turn (110ms) and the splash's visible spread, from the
+    side the nav moved from; each has its own width and speed, 50ms apart,
+    on the even ease, a static gradient from `#1269cc` to a lighter blue
+    (never animated) with a 2px cyan glint on its leading edge, skewed the
+    way it travels. High tier (flip): 4 bars, clear by 730ms (the flip lands
+    at 760). Mid tier and phones (splash): 2 bars, clear by 410ms (the splash
+    covers at 480). At most 44% / 21% of the width even if every bar were on
+    screen at once; mid-to-light blue only. The card stays readable on its
+    own timing (~650ms flip, ~380ms splash). Low tier and reduced motion
+    have none. (It replaces `LightWipe`, the old sweep over everything,
+    now removed.)
+  - Then (`stageLightPage`) the heading's letters rise and settle and the
+    underline draws, and each card or panel drifts up 30ms apart: once the
+    flip's new face is front (650ms; the title is up by ~1.1s, the last card
+    by ~1.2s), or 100ms into the splash with fewer staggered slots (readable by ~380ms). Iframes
+    and videos wait behind a light placeholder until the card lands or the
+    splash has covered.
+    The tabs skip their own entrance meanwhile (`TabStaggerSilenced`).
+  - Low tier: the copy fades out over the new page in 150ms; reduced motion
+    cuts. A new tab change or a theme toggle mid-move finishes it at once
+    (no transform, clip or hidden title left behind); no timers, no React
+    state per frame. Neither move can add scroll: the copy's layers are fixed
+    and viewport-clipped, and `Shell`'s `overflow: clip` cuts the panel.
+  The move depends on the tier, so a desktop that guesses wrong gets the
+  phone move: Brave's random core count did that, and is now ignored, and
+  frames during a transition never count toward a downgrade
+  ([performance](performance.md#tier-detection)).
+  Page load and travel keep `sliceVariants`. Dark keeps its own reveal
   objects; SectionHeading and the tabs pick by theme
   (`useTabStaggerContainer`).
-- **Card hover sheen:** in light, as a card lifts on hover, a soft white
-  diagonal band glides across it once (450ms), clipped to the card's shape:
-  the inner `.notched` span's `::after`, moved by `translateX`. Plays on
-  hover-in only; focus lifts without it; reduced motion has none.
+- **Card hover** (project, certificate, repo cards and the About panels,
+  which use the same hover at their smaller scale): the card keeps its
+  light lift, and a `#1269cc` bar grows along its whole bottom edge, the
+  mirror of dark's red bar with the same mechanics (the inner `.notched`
+  span's `::after`, scaleX from the left, a calm overshoot on hover-in that
+  the card's own shape clips, a non-overshooting exit). And, once per
+  hover-in, a soft ripple spreads inside the card from where the mouse came
+  in ([`LightCardRipple`](../src/components/ui/LightCardRipple.tsx), one
+  delegated listener, so `Card` stays shared): a very faint pale-blue disc
+  and a thin ring (cyan core on a soft blue band, non-scaling stroke) grow to
+  the card's farthest corner over 500ms on the light ease and fade, drawn in
+  the `.notched` span so the card's shape clips it, under the content and
+  the bar. Never on hover-out, never looping. Hover needs a fine pointer;
+  keyboard focus gets the lift and the bar, and the ripple from the card's
+  centre. Reduced motion: the bar appears as a plain colour change, no lift
+  or ripple; the low tier has no ripple. The earlier hover sheen is gone
+  (the tarot frame's shimmer took its place).
 - **Ambient background** (`BackgroundFX`, `LightBubbles`): white diagonal
   stripes drift very slowly on the blue panel only (a 20s CSS transform loop
-  on an oversized layer, clipped by the panel), and six small white and
+  on an oversized layer, clipped by the panel), and twelve small white and
   cyan bubbles rise in the right margin beside the content column (2xl and
-  up, never behind text), fading before the header buttons. High tier gets
-  both, medium the stripes only; the low tier, reduced motion and touch are
+  up, never behind text), fading before the header buttons. With the mouse
+  over the blue panel (inside its slanted edge, xl and up), the stripes shift
+  up to 8px against the cursor and the bubbles up to 16px with it, so they
+  read as two depths, on the light spring; both ease back when it leaves
+  (`useLightPanelParallax`: one passive mouse-only listener, the panel
+  measured on resize only, no React state per move; high tier only). High
+  tier gets all of it, medium the stripes' drift only; the low tier, reduced motion and touch are
   static. Paused while the map is open or the tab is hidden; remounted fresh
   on a theme change. Dark renders none of it.
 

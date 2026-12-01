@@ -65,19 +65,6 @@ export const sliceVariants: Variants = {
   },
 };
 
-/**
- * Timing for the bar sweep that covers the moment content swaps.
- *
- * easeOut rushes the bars in so they reach full cover early, easeIn then
- * accelerates them away. Tuned by eye against captured frames — the numbers
- * below are the ones that read right, not a derivation.
- */
-export const MASK_BAR_COUNT = 6;
-export const MASK_DURATION = 0.55;
-export const MASK_STAGGER = 0.022;
-export const MASK_TIMES = [0, 0.42, 1];
-export const MASK_EASE = ["easeOut", "easeIn"] as const;
-
 /** Nav blade items sliding in from the edge, staggered. */
 export const bladeListVariants: Variants = {
   initial: {},

@@ -93,17 +93,18 @@ export const deckBusy = () => performance.now() < busyUntil;
 const deckHeight = (el: HTMLElement) => (el.parentElement ?? el).offsetHeight;
 
 /**
- * Inert copy of `el` as it is right now. Media becomes a dark placeholder of
- * the same size (nothing reloads or plays twice) and ids are stripped.
+ * Inert copy of `el` as it is right now. Media becomes a placeholder of the
+ * same size in `fill` (nothing reloads or plays twice) and ids are stripped.
+ * Light's flip (lightFlip.ts) passes a light fill.
  */
-function copyOf(el: HTMLElement) {
+export function copyOf(el: HTMLElement, fill = NEAR_BLACK) {
   const copy = el.cloneNode(true) as HTMLElement;
   const media = el.querySelectorAll<HTMLElement>("iframe, video");
   copy.querySelectorAll<HTMLElement>("iframe, video").forEach((m, i) => {
     const r = media[i].getBoundingClientRect();
     const box = document.createElement("div");
     box.className = m.className;
-    box.style.cssText = `display:${getComputedStyle(media[i]).display === "inline" ? "inline-block" : "block"};width:${r.width}px;height:${r.height}px;background:${NEAR_BLACK}`;
+    box.style.cssText = `display:${getComputedStyle(media[i]).display === "inline" ? "inline-block" : "block"};width:${r.width}px;height:${r.height}px;background:${fill}`;
     m.replaceWith(box);
   });
   copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));

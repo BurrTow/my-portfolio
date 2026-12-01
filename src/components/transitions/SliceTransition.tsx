@@ -26,13 +26,29 @@ import {
   stageDarkPage,
 } from "@/components/transitions/darkCards";
 import { TabStaggerSilenced } from "@/components/transitions/tabStagger";
+// Also, as a side effect, plays the old page's half of the light flip or
+// splash (and the low tier's fade) on light nav changes.
+import { lightTabMove, stageLightPage } from "@/components/transitions/lightFlip";
+import {
+  lightCutVariants,
+  lightFlipVariants,
+  lightSplashVariants,
+} from "@/theme/lightMotion";
 import { RestingDeck } from "@/components/transitions/RestingDeck";
+import { TarotFrame } from "@/components/layout/TarotFrame";
+import { LightCardRipple } from "@/components/ui/LightCardRipple";
 
 // The exiting child can't re-render, so its exit is resolved from
 // AnimatePresence's `custom`: the variants saved at this tab change. Dark
 // travel keeps the spin's timing; a dark nav change pulls the new page out
 // of the deck (slides it in on phones and touch) while darkCards.ts moves the
 // old one (cuts under its fade on the low tier). Every exit listed below is a plain object, never a resolver.
+const LIGHT_BASE = {
+  flip: lightFlipVariants,
+  splash: lightSplashVariants,
+  fade: lightCutVariants,
+};
+
 const savedExit = (base: Variants) => base.exit as TargetAndTransition;
 const WITH_SAVED_EXIT = new Map(
   [
@@ -41,6 +57,9 @@ const WITH_SAVED_EXIT = new Map(
     darkPullVariants,
     darkSlideVariants,
     darkCutVariants,
+    lightCutVariants,
+    lightFlipVariants,
+    lightSplashVariants,
   ].map((v): [Variants, Variants] => [v, { ...v, exit: savedExit }]),
 );
 
@@ -49,7 +68,8 @@ const WITH_SAVED_EXIT = new Map(
  * `id` so switching tabs always re-triggers the exit/enter sequence.
  *
  * Dark has its own timing (theme/darkMotion.ts) and makes the page the front
- * card of a deck (.dark-card); light keeps sliceVariants and renders neither.
+ * card of a deck (.dark-card); light keeps sliceVariants and sits the page on
+ * a static tarot card (TarotFrame).
  */
 export function SliceTransition({
   id,
@@ -73,7 +93,12 @@ export function SliceTransition({
     const darkNow = useThemeStore.getState().theme === "dark";
     const low = usePerfStore.getState().tier === "low";
     const base = !darkNow
-      ? sliceVariants
+      ? // Page load and travel keep the slice; a light nav change flips the
+        // tarot card on a desktop at the high tier, splashes on phones, touch
+        // and the mid tier, and fades on the low tier.
+        !saved.current || isTravel()
+        ? sliceVariants
+        : LIGHT_BASE[lightTabMove()]
       : isTravel()
         ? darkSliceVariants
         : low
@@ -90,7 +115,14 @@ export function SliceTransition({
   if (reducedMotion) {
     return (
       <>
-        {dark && <RestingDeck />}
+        {dark ? (
+          <RestingDeck />
+        ) : (
+          <>
+            <TarotFrame id={id} />
+            <LightCardRipple />
+          </>
+        )}
         <div key={id} className={card}>
           {children}
         </div>
@@ -99,9 +131,17 @@ export function SliceTransition({
   }
 
   const cardMove = base === darkPullVariants || base === darkSlideVariants;
+  const lightStaged = base === lightFlipVariants || base === lightSplashVariants;
   return (
     <>
-      {dark && <RestingDeck />}
+      {dark ? (
+        <RestingDeck />
+      ) : (
+        <>
+          <TarotFrame id={id} />
+          <LightCardRipple />
+        </>
+      )}
       <AnimatePresence mode="wait" custom={base}>
         <motion.div
           key={id}
@@ -111,7 +151,7 @@ export function SliceTransition({
           variants={WITH_SAVED_EXIT.get(base)}
           // Pull and slide: the heading and cards pop in while the page
           // settles, and media waits behind a placeholder until it lands.
-          ref={cardMove ? stageDarkPage : undefined}
+          ref={cardMove ? stageDarkPage : lightStaged ? stageLightPage : undefined}
           // Light's enter reads the light tokens, as before. The pull slides
           // out 35% of the page's width (measured when the tab was set),
           // drifting down (1) or up (-1) the nav's way, 4% of the screen;
@@ -129,7 +169,7 @@ export function SliceTransition({
           // Dark: turn around the top-right corner, like the resting cards.
           style={dark ? { originX: 1, originY: 0 } : undefined}
         >
-          <TabStaggerSilenced.Provider value={cardMove}>
+          <TabStaggerSilenced.Provider value={cardMove || lightStaged}>
             {children}
           </TabStaggerSilenced.Provider>
         </motion.div>
