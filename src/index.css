@@ -631,6 +631,61 @@
   }
 }
 
+/* Light ambient background (BackgroundFX, LightBubbles). Stripes: white
+   diagonals on the blue panel only (the panel's clip-path keeps them there),
+   on an oversized layer moved by transform; 39.6px is one stripe period
+   measured horizontally (28px along the 135deg gradient / cos 45deg), so the
+   loop is seamless. Bubbles: each rises on its own slow loop and is gone
+   before the header buttons. Transform and opacity only, compositor-driven;
+   BackgroundFX drops the classes (static) wherever they must not run. */
+:root[data-theme="light"] .light-stripes {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: -40px;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.14) 0 2px,
+    transparent 2px 28px
+  );
+}
+
+:root[data-theme="light"] .light-stripes.is-drifting {
+  animation: light-stripe-drift 20s linear infinite;
+}
+
+@keyframes light-stripe-drift {
+  to {
+    transform: translateX(-39.6px);
+  }
+}
+
+:root[data-theme="light"] .light-bubble {
+  position: absolute;
+  bottom: -2rem;
+  border-radius: 9999px;
+  opacity: 0;
+  animation: light-bubble-rise var(--rise) linear var(--delay) infinite;
+}
+
+@keyframes light-bubble-rise {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+  }
+  75% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-88vh);
+    opacity: 0;
+  }
+}
+
 /* Light card hover sheen: a soft white band glides across the card once as
    it lifts. It is the inner .notched span's ::after (dark uses that for its
    red bottom bar, scoped to dark), so the card's own shape clips it and it

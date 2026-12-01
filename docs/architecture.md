@@ -226,6 +226,14 @@ same tier gating, the same rule that page load never animates.
   diagonal band glides across it once (450ms), clipped to the card's shape:
   the inner `.notched` span's `::after`, moved by `translateX`. Plays on
   hover-in only; focus lifts without it; reduced motion has none.
+- **Ambient background** (`BackgroundFX`, `LightBubbles`): white diagonal
+  stripes drift very slowly on the blue panel only (a 20s CSS transform loop
+  on an oversized layer, clipped by the panel), and six small white and
+  cyan bubbles rise in the right margin beside the content column (2xl and
+  up, never behind text), fading before the header buttons. High tier gets
+  both, medium the stripes only; the low tier, reduced motion and touch are
+  static. Paused while the map is open or the tab is hidden; remounted fresh
+  on a theme change. Dark renders none of it.
 
 **Brightness limit for dark transitions.** No frame may show a solid
 full-screen colour, a full panel of white or near-white, or a shape covering
