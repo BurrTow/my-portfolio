@@ -631,6 +631,36 @@
   }
 }
 
+/* Light card hover sheen: a soft white band glides across the card once as
+   it lifts. It is the inner .notched span's ::after (dark uses that for its
+   red bottom bar, scoped to dark), so the card's own shape clips it and it
+   never spills outside. A static gradient moved by translateX: the hovered
+   state carries the 450ms glide, the resting state none, so leaving the hover
+   snaps it back off the left edge unseen. Once per hover-in, never on
+   hover-out, never looping. Focus gets the lift without it; reduced motion
+   gets none. Visible on the hovered card's pale-blue fill. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :root[data-theme="light"] .card-slash::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: linear-gradient(
+      105deg,
+      transparent 38%,
+      rgb(255 255 255 / 0.55) 50%,
+      transparent 62%
+    );
+    transform: translateX(-100%);
+  }
+
+  :root[data-theme="light"] .group:hover .card-slash::after {
+    transform: translateX(100%);
+    transition: transform 450ms var(--motion-ease);
+  }
+}
+
 /* Dark only, from here to the reduced-motion block. Light never matches. */
 
 /* The skyline haze fades from near-black, not --accent, so silhouettes stay

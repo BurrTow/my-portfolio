@@ -4,19 +4,23 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Card } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { MonogramEmblem } from "@/components/ui/MonogramEmblem";
-import { staggerContainer, staggerItem } from "@/theme/motion";
-import { useTabStaggerInitial } from "@/components/transitions/tabStagger";
+import { staggerItem } from "@/theme/motion";
+import {
+  useTabStaggerContainer,
+  useTabStaggerInitial,
+} from "@/components/transitions/tabStagger";
 
 export function AboutTab() {
   // Skipped while a dark tab change pops the cards in itself.
   const staggerInitial = useTabStaggerInitial();
+  const staggerVariants = useTabStaggerContainer();
   return (
     <div>
       <SectionHeading title="About" subtitle={site.tagline} />
       <motion.div
         initial={staggerInitial}
         animate="enter"
-        variants={staggerContainer}
+        variants={staggerVariants}
         className="grid grid-cols-1 gap-5"
       >
         <motion.div variants={staggerItem}>

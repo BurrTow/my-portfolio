@@ -191,7 +191,7 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
   const spinOn = dark && !reducedMotion && tier !== "low";
   const [spinOpen] = useState(mapOpenedByUser);
   // Layers only on a desktop at the high tier; phones and touch get the two
-  // bursts (light: 3 rings, else 2). Read once, so nothing changes mid-spin.
+  // bursts. Read once, so nothing changes mid-spin.
   const [layeredSpin] = useState(
     () =>
       tier === "high" &&
@@ -215,19 +215,18 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
     assembleMapUI(dialogRef.current, "out");
   }, [spinOn, transitioning, layeredSpin]);
 
-  // Light ripple, the dark spin's counterpart with the same rules: rings out
-  // from the centre as the map opens, one as it closes or travels. None on
-  // the low tier (it crossfades), with reduced motion, or on page load.
+  // Light ripple, the dark spin's counterpart with the same rules: one slow
+  // wave from the centre as the map opens, closes or travels. None on the low
+  // tier (it crossfades), with reduced motion, or on page load.
   const rippleOn = !dark && !reducedMotion && tier !== "low";
-  const rings = layeredSpin ? 3 : 2;
   useEffect(() => {
     // Cleanup cuts the open ripple short if the map starts leaving mid-way.
-    if (rippleOn && spinOpen && !transitioning) return playLightRipple(true, rings);
-  }, [rippleOn, spinOpen, transitioning, rings]);
+    if (rippleOn && spinOpen && !transitioning) return playLightRipple(true);
+  }, [rippleOn, spinOpen, transitioning]);
   useEffect(() => {
     // Not cancelled: it outlives this screen.
-    if (rippleOn && transitioning) playLightRipple(false, rings);
-  }, [rippleOn, transitioning, rings]);
+    if (rippleOn && transitioning) playLightRipple(false);
+  }, [rippleOn, transitioning]);
 
   const handleAnimationComplete = useCallback(
     (definition: AnimationDefinition) => {

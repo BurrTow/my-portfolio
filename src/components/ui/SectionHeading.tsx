@@ -2,6 +2,12 @@ import { motion } from "framer-motion";
 import { headingContainer, headingLetter } from "@/theme/motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useTabStaggerInitial } from "@/components/transitions/tabStagger";
+import { useThemeStore } from "@/store/useThemeStore";
+import {
+  LIGHT_UNDERLINE,
+  lightHeadingContainer,
+  lightHeadingLetter,
+} from "@/theme/lightMotion";
 
 /**
  * Tab heading with a per-character reveal.
@@ -27,6 +33,9 @@ export function SectionHeading({
   // During a dark tab change the reveal waits for the card to seat, and
   // darkCards.ts plays it then.
   const revealInitial = useTabStaggerInitial();
+  // Light: letters rise from just below after the bar sweep, and the
+  // underline draws in (lightMotion.ts). Dark keeps the shared reveal.
+  const light = useThemeStore((s) => s.theme) === "light";
 
   return (
     // data-stagger: dark tab changes pop this in (darkCards.ts stageDarkPage).
@@ -42,7 +51,7 @@ export function SectionHeading({
                 and the 120% start keeps them clear of that padding. */}
             <motion.span
               aria-hidden="true"
-              variants={headingContainer}
+              variants={light ? lightHeadingContainer : headingContainer}
               initial={revealInitial}
               animate="enter"
               className="flex overflow-hidden pb-[0.12em]"
@@ -50,7 +59,7 @@ export function SectionHeading({
               {[...title].map((ch, i) => (
                 <motion.span
                   key={`${ch}-${i}`}
-                  variants={headingLetter}
+                  variants={light ? lightHeadingLetter : headingLetter}
                   className="inline-block whitespace-pre"
                 >
                   {ch}
@@ -59,7 +68,16 @@ export function SectionHeading({
             </motion.span>
           </>
         )}
-        <span className="absolute -bottom-1 left-0 h-1.5 w-2/3 bg-p3-red" />
+        {light && !reducedMotion ? (
+          <motion.span
+            className="absolute -bottom-1 left-0 h-1.5 w-2/3 origin-left bg-p3-red"
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={LIGHT_UNDERLINE}
+          />
+        ) : (
+          <span className="absolute -bottom-1 left-0 h-1.5 w-2/3 bg-p3-red" />
+        )}
       </h2>
       {subtitle && (
         <p className="mt-4 max-w-prose font-ui text-base text-p3-white/70">

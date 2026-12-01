@@ -2,13 +2,16 @@ import { motion } from "framer-motion";
 import { repoLinks } from "@/data/links";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { staggerContainer } from "@/theme/motion";
 import { RepoCard } from "@/features/links/RepoCard";
-import { useTabStaggerInitial } from "@/components/transitions/tabStagger";
+import {
+  useTabStaggerContainer,
+  useTabStaggerInitial,
+} from "@/components/transitions/tabStagger";
 
 export function ReposTab() {
   // Skipped while a dark tab change pops the cards in itself.
   const staggerInitial = useTabStaggerInitial();
+  const staggerVariants = useTabStaggerContainer();
   return (
     <div>
       <SectionHeading
@@ -24,7 +27,7 @@ export function ReposTab() {
         <motion.div
           initial={staggerInitial}
           animate="enter"
-          variants={staggerContainer}
+          variants={staggerVariants}
           className="grid grid-cols-1 gap-5 sm:grid-cols-2"
         >
           {repoLinks.map((repo) => (

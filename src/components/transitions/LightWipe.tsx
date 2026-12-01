@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { usePerfStore } from "@/store/usePerfStore";
 import {
   MASK_BAR_COUNT,
   MASK_DURATION,
@@ -13,10 +14,15 @@ const BAR_COLOR = (i: number) =>
   i === 2 ? "bg-p3-red" : i % 2 === 0 ? "bg-p3-blue-deep" : "bg-p3-blue-dark";
 
 /**
- * Light (Persona 3) tab wipe: the reference visuals, frozen. Moved verbatim
- * out of MaskWipe, which owns the trigger and the container.
+ * Light (Persona 3) tab wipe: the reference bars, unchanged, moved verbatim
+ * out of MaskWipe, which owns the trigger and the container. Each blue bar
+ * carries a 2px cyan glint on its leading edge (none on the red bar: cyan
+ * only ever sits on blue), fading in as it moves and out as it leaves. The
+ * low tier keeps the plain sweep. Remounted per sweep, so the tier is read
+ * once.
  */
 export function LightWipe() {
+  const glint = usePerfStore.getState().tier !== "low";
   return (
     <>
       {Array.from({ length: MASK_BAR_COUNT }).map((_, i) => (
@@ -45,7 +51,21 @@ export function LightWipe() {
             ease: [...MASK_EASE],
             delay: i * MASK_STAGGER,
           }}
-        />
+        >
+          {glint && i !== 2 && (
+            <motion.span
+              aria-hidden
+              className="absolute inset-y-0 right-0 w-[2px] bg-highlight"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 1, 1, 0] }}
+              transition={{
+                duration: MASK_DURATION,
+                times: [0, 0.15, 0.85, 1],
+                delay: i * MASK_STAGGER,
+              }}
+            />
+          )}
+        </motion.span>
       ))}
     </>
   );

@@ -3,14 +3,17 @@ import { useState } from "react";
 import { certificates } from "@/data/certificates";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { staggerContainer } from "@/theme/motion";
 import { CertificateCard } from "@/features/certificates/CertificateCard";
 import { CertificateLightbox } from "@/features/certificates/CertificateLightbox";
-import { useTabStaggerInitial } from "@/components/transitions/tabStagger";
+import {
+  useTabStaggerContainer,
+  useTabStaggerInitial,
+} from "@/components/transitions/tabStagger";
 
 export function CertificatesTab() {
   // Skipped while a dark tab change pops the cards in itself.
   const staggerInitial = useTabStaggerInitial();
+  const staggerVariants = useTabStaggerContainer();
   const [openId, setOpenId] = useState<string | null>(null);
   const open = certificates.find((c) => c.id === openId) ?? null;
 
@@ -26,7 +29,7 @@ export function CertificatesTab() {
         <motion.div
           initial={staggerInitial}
           animate="enter"
-          variants={staggerContainer}
+          variants={staggerVariants}
           className="grid grid-cols-1 gap-5 sm:grid-cols-2"
         >
           {certificates.map((cert) => (

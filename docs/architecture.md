@@ -203,15 +203,29 @@ same tier gating, the same rule that page load never animates.
 
 - **Map: the RIPPLE**
   ([`lightRipple.ts`](../src/components/transitions/lightRipple.ts), timing
-  in [`theme/lightMotion.ts`](../src/theme/lightMotion.ts)). Opening sends
-  soft rings out from the screen centre like a drop into water (3 on a
-  desktop at the high tier, 2 on medium and phones), 70ms apart, each a thin
-  cyan or white line over a faint pale-blue band, growing from 0.2 past the
-  screen edges as it fades; the map surfaces as the first ring passes (a
-  smooth rise, no overshoot, readable by ~350ms). Closing and travel send a
-  single outward ring as the page surfaces. Outlines only, never a filled or
-  dark shape. Travel has the ring instead of the bar sweep (MaskWipe skips
-  `LightWipe` for it). Low tier crossfades in ~150ms; reduced motion cuts.
+  in [`theme/lightMotion.ts`](../src/theme/lightMotion.ts)). One slow, soft
+  wave spreads from the screen centre like a drop into water, on open, close
+  and travel alike: an original irregular outline (a smooth curve whose
+  radius swells and dips unevenly) drawn as a wide pale-blue band, a thin
+  cyan glint and a crisp blue crest, scaled from the centre past the screen
+  edges over 700ms, fast at first and settling, turning ~10° and stretching
+  slightly unevenly so its outline flows like water. The map surfaces as it
+  spreads (a smooth rise, no overshoot, readable by ~350ms) and sinks away on
+  close. Mostly transparent, never a solid or dark fill. Travel has the wave
+  instead of the bar sweep (MaskWipe skips `LightWipe` for it). Low tier
+  crossfades in ~150ms; reduced motion cuts.
+- **Tab changes: the bar sweep, plus** a 2px cyan glint on each blue bar's
+  leading edge (`LightWipe`; none on the red bar, none on the low tier).
+  As the bars clear, the new page follows them out (`lightMotion.ts`): the
+  heading's letters rise from just below and settle, the underline draws in
+  from left to right, then each card or panel drifts up 30ms apart, all on
+  the smooth light ease, readable by ~350ms. Dark keeps its own reveal
+  objects; SectionHeading and the tabs pick by theme
+  (`useTabStaggerContainer`).
+- **Card hover sheen:** in light, as a card lifts on hover, a soft white
+  diagonal band glides across it once (450ms), clipped to the card's shape:
+  the inner `.notched` span's `::after`, moved by `translateX`. Plays on
+  hover-in only; focus lifts without it; reduced motion has none.
 
 **Brightness limit for dark transitions.** No frame may show a solid
 full-screen colour, a full panel of white or near-white, or a shape covering
