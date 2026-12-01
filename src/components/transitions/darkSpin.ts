@@ -39,14 +39,18 @@ const BLADES: [number, number, number, number, number, number][] = [
  *            way, 35ms behind, so the two read like gears
  *   90-210   two outline afterimages trail the burst 12deg and 24deg back,
  *            at 25% and 12%, only while it is fastest
- *   95-225   streaks flash; 80-348 shards fly out along the spin
+ *   100-245  four curved swooshes trail the blades at their fastest, 100ms
+ *            each; 80-348 shards fly out along the spin
  *   195-315  a narrow red band cuts across behind the bursts
  *   200-225  impact hold at peak size: the scene swaps here
- *   200-350  a shockwave ring bursts out from the centre past the screen
- *            edges, fading as it goes
- *   225-440  exits: keeps turning and growing while it fades (to 30% by 275)
- *   230-480  five star sparks pop out around it, 25ms apart, 150ms each
- *   50-490   echo: the same motion 50ms behind, 12deg back, outline only
+ *   200-330  a red shockwave ring, invisible until now, bursts out from the
+ *            burst's own size past the screen edges, fading as it goes
+ *   225-440  exits: keeps turning and growing, faded out by 290
+ *   205-355  five star sparks pop out around it, 15ms apart, 90ms each
+ *   50-490   echo: the same motion 50ms behind, 12deg back, outline only,
+ *            faded out by 340 (the inner burst by 325)
+ * Every layer is transparent by ~355ms, so no burst lingers over the text
+ * coming in; the layer is removed at ~490.
  * Every layer together, rasterised every 10ms on 1920x1080 and 390x844:
  * silhouette never above ~31% (desktop) / ~37% (phone) of the viewport;
  * times opacity it peaks at ~25% / ~30%, within 90% of that for 40-50ms.
@@ -63,7 +67,8 @@ const AFTERIMAGES: [number, number][] = [
   [24, 0.12],
 ];
 const AFTER_T = [0, 90, 120, 180, 210, 440].map((ms) => ms / 440);
-const RING = { delay: 0.2, duration: 0.15 };
+/** From the hit, starting at the burst's own size (its tips, at the 1.35 peak). */
+const RING = { delay: 0.2, duration: 0.13, from: 1.4 };
 const BAND = { delay: 0.195, duration: 0.12, tilt: -18 };
 /** Star sparks: [angle, distance vmax, colour, points]. */
 const SPARKS: [number, number, string, 4 | 5][] = [
@@ -75,7 +80,8 @@ const SPARKS: [number, number, string, 4 | 5][] = [
 ];
 const ECHO_LAG_DEG = 12;
 const SQUASH_T = [0, 80, 120, 200, 440].map((ms) => ms / 440);
-const FADE_T = [0, 40, 200, 225, 275, 440].map((ms) => ms / 440);
+/** Out by 290ms (its own start), so no burst lingers over the incoming text. */
+const FADE_T = [0, 40, 200, 225, 290, 440].map((ms) => ms / 440);
 const WIND_BACK: [number, number, number, number] = [0, 0, 0.58, 1];
 const WHIP: [number, number, number, number] = [0.7, 0, 0.3, 1];
 const EXIT: [number, number, number, number] = [0.4, 0, 1, 1];
@@ -88,13 +94,26 @@ const SHARDS: [number, string][] = [
   [245, RED],
   [315, OFF_WHITE],
 ];
-/** Four streaks [angle, colour], tangent to the spin at its fastest. */
-const STREAKS: [number, string][] = [
-  [35, OFF_WHITE],
-  [125, NEAR_BLACK],
-  [215, OFF_WHITE],
-  [300, NEAR_BLACK],
+/**
+ * Four swooshes: part-circles around the spin's centre near the blade tips,
+ * trailing the blades while the spin is fastest. [start angle, sweep, radius
+ * in the 80vmax SVG's -100..100 units, colour].
+ */
+const ARCS: [number, number, number, string][] = [
+  [20, 60, 82, RED],
+  [110, 45, 74, NEAR_BLACK],
+  [200, 70, 88, RED],
+  [290, 50, 78, NEAR_BLACK],
 ];
+
+function arc([start, sweep, r, colour]: [number, number, number, string]) {
+  const at = (deg: number) => {
+    const a = (deg * Math.PI) / 180;
+    return `${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`;
+  };
+  const d = `M${at(start)} A${r} ${r} 0 0 1 ${at(start + sweep)}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" style="${CENTRED}width:80vmax;height:80vmax;margin:-40vmax 0 0 -40vmax;opacity:0"><path d="${d}" fill="none" stroke="${colour}" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
 
 let instance = 0;
 
@@ -138,7 +157,7 @@ function starburst(clockwise: boolean, echo: boolean) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" style="${CENTRED}width:60vmax;height:60vmax;margin:-30vmax 0 0 -30vmax;opacity:0"><defs>${echo ? "" : fill}</defs>${blades}</svg>`;
 }
 
-/** An angular ring, uneven like the blades: off-white over a near-black edge. */
+/** An angular ring, uneven like the blades: red over a thin near-black edge. */
 const RING_PATH = (() => {
   const pts = Array.from({ length: 12 }, (_, i) => {
     const a = ((i * 30 + (i % 3) * 7) * Math.PI) / 180;
@@ -148,7 +167,7 @@ const RING_PATH = (() => {
   return `M${pts.join(" L")} Z`;
 })();
 const ring = () =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" style="${CENTRED}width:60vmax;height:60vmax;margin:-30vmax 0 0 -30vmax;opacity:0"><path d="${RING_PATH}" fill="none" stroke="${NEAR_BLACK}" stroke-width="3.5" vector-effect="non-scaling-stroke"/><path d="${RING_PATH}" fill="none" stroke="${OFF_WHITE}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" style="${CENTRED}width:60vmax;height:60vmax;margin:-30vmax 0 0 -30vmax;opacity:0"><path d="${RING_PATH}" fill="none" stroke="${NEAR_BLACK}" stroke-width="3.5" vector-effect="non-scaling-stroke"/><path d="${RING_PATH}" fill="none" stroke="${RED}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
 
 /** A small 4- or 5-point star, framed like the shards. */
 function spark(colour: string, points: 4 | 5) {
@@ -197,7 +216,7 @@ function spinBurst(
     runs.push(
       animate(
         el,
-        { opacity: [0, peak, peak, peak, 0.3 * peak, 0] },
+        { opacity: [0, peak, peak, peak, 0, 0] },
         { duration: BURST_SEC, delay, times: FADE_T, ease: "linear" },
       ),
     );
@@ -210,7 +229,7 @@ function spinBurst(
  * starburst winds back, whips round as it grows, holds at its peak while the
  * caller swaps the scene (DARK_SPIN_SWAP), and leaves, with a smaller inner
  * burst counter-rotating inside it. On the high tier, desktop, an echo, two
- * afterimages, a shockwave ring, a red band, five shards, four streaks and
+ * afterimages, a shockwave ring, a red band, five shards, four swooshes and
  * five sparks layer over them (21 elements); the medium tier, phones and
  * touch draw the two bursts alone. One fixed layer above everything,
  * transform and opacity only, removed when the last layer ends (~490ms).
@@ -225,7 +244,7 @@ export function playDarkSpin(clockwise: boolean, layered: boolean) {
     "position:fixed;inset:0;z-index:50;overflow:hidden;pointer-events:none";
   // Bottom to top: the red band (behind everything), the ring, the two
   // afterimages and the echo, then the main burst and the counter-rotating
-  // inner burst over its open centre. Shards, streaks and sparks are added
+  // inner burst over its open centre. Shards, swooshes and sparks are added
   // on top below. Built only from the constants above, never user content.
   layer.innerHTML =
     (layered
@@ -267,7 +286,13 @@ export function playDarkSpin(clockwise: boolean, layered: boolean) {
 
     // At the hit: the ring bursts out past the edges, the band cuts across.
     runs.push(
-      animate(ringEl, { scale: [0.3, 3], opacity: [1, 0] }, { ...RING, ease: "easeOut" }),
+      // Opacity starts at 0: an animation holds its first frame while it waits
+      // for its delay, and a 1 there showed the ring from the very first frame.
+      animate(
+        ringEl,
+        { scale: [RING.from, 3], opacity: [0, 1, 0] },
+        { delay: RING.delay, duration: RING.duration, times: [0, 0.05, 1], ease: "easeOut" },
+      ),
       animate(
         band,
         { x: ["-110vw", "110vw"], rotate: [turn * BAND.tilt, turn * BAND.tilt] },
@@ -291,7 +316,7 @@ export function playDarkSpin(clockwise: boolean, layered: boolean) {
         animate(
           el,
           { x: [x, x], y: [y, y], rotate: [0, turn * 40], scale: [0, 1.2, 0.8], opacity: [0, 1, 0] },
-          { duration: 0.15, delay: 0.23 + i * 0.025, ease: "easeOut" },
+          { duration: 0.09, delay: 0.205 + i * 0.015, ease: "easeOut" },
         ),
       );
     });
@@ -321,20 +346,15 @@ export function playDarkSpin(clockwise: boolean, layered: boolean) {
       );
     });
 
-    STREAKS.forEach(([angle, colour], i) => {
-      // Outer: static placement on the circle, pointing along the spin.
-      // Inner: the streak itself, stretched forward from its trailing end.
-      const outer = document.createElement("div");
-      outer.style.cssText = `${CENTRED}width:0;height:0;transform:rotate(${angle}deg) translateY(-18vmax)`;
-      const inner = document.createElement("div");
-      inner.style.cssText = `position:absolute;top:-0.225vmax;${clockwise ? "left:0" : "right:0"};width:30vmax;height:0.45vmax;background:${colour};transform-origin:${clockwise ? "0" : "100%"} 50%;opacity:0`;
-      outer.append(inner);
-      layer.append(outer);
+    // Swooshes: they turn with the spin, trailing the blades at its fastest,
+    // and are gone within 100ms.
+    ARCS.forEach((spec, i) => {
+      layer.insertAdjacentHTML("beforeend", arc(spec));
       runs.push(
         animate(
-          inner,
-          { scaleX: [0, 1, 1], opacity: [0, 1, 0] },
-          { duration: 0.09, delay: 0.095 + i * 0.01, times: [0, 0.4, 1], ease: "easeOut" },
+          layer.lastElementChild as HTMLElement,
+          { rotate: [0, turn * 40], opacity: [0, 1, 0] },
+          { duration: 0.1, delay: 0.1 + i * 0.015, ease: "easeOut" },
         ),
       );
     });

@@ -180,10 +180,13 @@ Each transition is deliberately distinct:
   squashes slightly at top speed, holds 25ms at its peak, and leaves, with a
   half-size inner burst counter-rotating inside it 35ms behind, like gears.
   On a desktop at the high tier more layers add depth: an outline echo 50ms
-  behind, two faint afterimages trailing it while it is fastest, a
-  shockwave ring bursting out at the hit, a narrow red band cutting across
-  behind the bursts, five framed shards and four streaks along the spin, and
-  five star sparks popping out on the exit (21 elements, one layer, ~490ms).
+  behind, two faint afterimages trailing it while it is fastest, a thin red
+  shockwave ring (invisible until the hit, then bursting out from the burst's
+  own size), a narrow red band cutting across behind the bursts, five framed
+  shards and four curved swooshes trailing the blades along the spin, and
+  five star sparks popping out on the exit (21 elements, one layer). Every
+  layer is transparent by ~355ms, so nothing lingers over the incoming text;
+  the layer is removed at ~490ms.
   The medium tier, phones and touch draw the two bursts alone. The scene swaps
   during the hold, at 200ms: the map UI assembles after it (header, the
   destinations ~27ms apart, the map, the controls bar, readable by ~350ms)
