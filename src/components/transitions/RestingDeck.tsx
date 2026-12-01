@@ -4,7 +4,7 @@ import { TABS, useUIStore, type TabId } from "@/store/useUIStore";
 import { usePerfStore } from "@/store/usePerfStore";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { MOTION_TOKENS } from "@/theme/motionTokens";
-import { DARK_TAB_TRANSITION, deckPose, restingPose } from "@/theme/darkMotion";
+import { deckPose, restingPose } from "@/theme/darkMotion";
 import { deckBusy } from "@/components/transitions/darkCards";
 
 const { stiffness, damping, mass } = MOTION_TOKENS.dark.spring as {
@@ -17,17 +17,17 @@ const SPRING = { stiffness, damping, mass };
 /** Parallax reach toward the cursor: [px of shift, degrees of extra tilt]. */
 const NEAR_SWAY = [4, 0.25];
 const FAR_SWAY = [8, 0.5];
-/** Nav hover peek of the top card, px: draw slides it out of the deck's
- * bottom (or top, moving up the nav); deal toward the side it deals from. */
-const PEEK = { draw: [2, 6], deal: [6, 2] } as const;
+/** Nav hover peek of the top card, px: out to the right, the way the pull
+ * goes, drifting down (or up, moving up the nav). */
+const PEEK = [6, 2];
 
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
 const NAV_TAB = '[id^="tab-desktop-"]';
 
 /**
  * Dark only: the deck's two resting cards (DeckCard spans) behind the page.
- * Each sits on a sway wrapper: darkCards.ts owns the DeckCard itself (its
- * pose, and the draw and deal), the wrapper only adds a small parallax
+ * Each sits on a sway wrapper: the DeckCard itself keeps its resting
+ * pose (set here), the wrapper only adds a small parallax
  * toward the cursor and, on the top card, a peek while a nav item is
  * hovered or focused. The page card in front never moves.
  *
@@ -117,7 +117,7 @@ export function RestingDeck() {
         return;
       }
       const dir = TABS.indexOf(tab) > TABS.indexOf(active) ? 1 : -1;
-      const [x, y] = PEEK[DARK_TAB_TRANSITION[tab]];
+      const [x, y] = PEEK;
       peekX.set(x);
       peekY.set(y * dir);
     };

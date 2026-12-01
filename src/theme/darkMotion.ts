@@ -1,10 +1,9 @@
 import type { Variants } from "framer-motion";
-import type { TabId } from "@/store/useUIStore";
 import { MOTION_TOKENS } from "@/theme/motionTokens";
 
 /**
  * Dark-only (Persona 5) transition timing: the starburst spin for the map
- * (darkSpin.ts), the card draw and deal for nav tab changes (darkCards.ts),
+ * (darkSpin.ts), the card pull for nav tab changes (darkCards.ts),
  * and the tab content's dark variants. Light reads none of this (CLAUDE.md,
  * theme separation).
  */
@@ -41,22 +40,11 @@ export const darkSliceVariants: Variants = {
 };
 
 /**
- * Nav tab changes in dark are CARD moves on a permanent deck: the page is the
- * front card and two resting cards sit behind it. Which move plays is chosen
- * by DESTINATION tab. Travel from the map always spins; the low tier always
- * crossfades. darkCards.ts holds both timelines.
- *   draw: the old page is flicked off and the top resting card rises to the
- *         front carrying the new page.
- *   deal: the old page drops back into the stack and the new page is dealt
- *         on top from the side.
+ * Every dark nav tab change is one card move on a permanent deck: the page
+ * is the front card and two resting cards sit behind it. darkCards.ts holds
+ * the timeline. Travel from the map always spins; the low tier always
+ * crossfades; reduced motion cuts.
  */
-export const DARK_TAB_TRANSITION: Record<TabId, "draw" | "deal"> = {
-  projects: "draw",
-  certificates: "deal",
-  repos: "draw",
-  resume: "deal",
-  about: "draw",
-};
 
 /**
  * The resting cards' poses behind the page, nearest first: down-right and
@@ -91,44 +79,58 @@ export const deckPose = ({ x, y, rotate }: { x: number; y: number; rotate: numbe
 export const DARK_CARD_FADE_SEC = 0.15;
 
 /**
- * DRAW: the new page starts on the top resting card's pose (custom: its
- * tilt, measured on the old page) and rises to the front, overshooting
- * slightly on the way in. It mounts ~1 frame after the change, behind the old
- * page's flicked copy.
+ * PULL (desktop): the new page starts behind the deck (z 0, under the
+ * resting cards), slides out to the right while the old page tucks back
+ * over it, moves in front at the peak while the old page still covers the
+ * overlap, then swings over to the front, overshooting on the way in only.
+ * custom: { dir: 1 down the nav / -1 up, drift: the peak's vertical px }.
+ * It mounts about a frame after the change, hence the delay.
  */
-export const DARK_RISE_DELAY = 0.06;
-export const DARK_RISE_SEC = 0.2;
-export const darkDrawVariants: Variants = {
-  initial: (rotate: number) => ({ ...DECK_POSES[0], rotate, scale: 0.98 }),
-  enter: {
-    x: 0,
-    y: 0,
-    rotate: 0,
-    scale: 1,
-    transition: { delay: DARK_RISE_DELAY, duration: DARK_RISE_SEC, ease: MOTION_TOKENS.dark.ease },
+export const DARK_PULL_DELAY = 0.014;
+export const DARK_PULL_SEC = 0.32;
+/** Fraction of the move spent sliding out; the rest swings it back. */
+const PULL_PEAK = 0.5;
+type PullCustom = { dir: number; drift: number };
+export const darkPullVariants: Variants = {
+  initial: { x: "0%", y: 0, rotate: 0, scale: 0.94, zIndex: 0 },
+  enter: ({ dir, drift }: PullCustom) => {
+    const timing = { delay: DARK_PULL_DELAY, duration: DARK_PULL_SEC, times: [0, PULL_PEAK, 1] };
+    return {
+      x: ["0%", "35%", "0%"],
+      y: [0, drift, 0],
+      rotate: [0, 5 * dir, 0],
+      scale: [0.94, 0.94, 1],
+      zIndex: 4,
+      transition: {
+        ...timing,
+        ease: ["easeOut", MOTION_TOKENS.dark.ease],
+        // A softer return than x's, so the path out and back is an arc.
+        y: { ...timing, ease: ["easeOut", "easeInOut"] },
+        // In front at the peak, all at once (see darkCards.ts).
+        zIndex: { delay: DARK_PULL_DELAY + DARK_PULL_SEC * PULL_PEAK, duration: 0 },
+      },
+    };
   },
   exit: { opacity: 0, transition: { duration: 0 } },
 };
 
 /**
- * DEAL: the new page is dealt on top, carrying its content, from the right:
- * from below when moving down the nav and from above when moving up (custom:
- * 1 down, -1 up), snapping in on the dark overshoot curve.
+ * SLIDE (below 768px or touch): no deck, no layer swap. The new page slides
+ * in from the side the nav moved toward (custom: 1 down, -1 up) while
+ * darkCards.ts slides the old one out the other way.
  */
-export const DARK_DEAL_DELAY = 0.11;
-export const DARK_DEAL_SEC = 0.18;
-export const darkDealVariants: Variants = {
-  initial: (dir: number) => ({ x: "40%", y: `${12 * dir}vh`, rotate: 5 * dir, opacity: 0 }),
+export const DARK_SLIDE_DELAY = 0.06;
+export const DARK_SLIDE_SEC = 0.22;
+export const darkSlideVariants: Variants = {
+  initial: (dir: number) => ({ x: `${30 * dir}%`, opacity: 0 }),
   enter: {
-    x: 0,
-    y: 0,
-    rotate: 0,
+    x: "0%",
     opacity: 1,
     transition: {
-      delay: DARK_DEAL_DELAY,
-      duration: DARK_DEAL_SEC,
+      delay: DARK_SLIDE_DELAY,
+      duration: DARK_SLIDE_SEC,
       ease: MOTION_TOKENS.dark.ease,
-      opacity: { delay: DARK_DEAL_DELAY, duration: 0.06, ease: "easeOut" },
+      opacity: { delay: DARK_SLIDE_DELAY, duration: 0.1, ease: "easeOut" },
     },
   },
   exit: { opacity: 0, transition: { duration: 0 } },

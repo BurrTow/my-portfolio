@@ -9,7 +9,7 @@ import { ProjectDetail } from "@/features/projects/ProjectDetail";
 import { useTabStaggerInitial } from "@/components/transitions/tabStagger";
 
 export function ProjectsTab() {
-  // Skipped while a dark draw or deal pops the cards in itself.
+  // Skipped while a dark tab change pops the cards in itself.
   const staggerInitial = useTabStaggerInitial();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = projects.find((p) => p.id === selectedId) ?? null;

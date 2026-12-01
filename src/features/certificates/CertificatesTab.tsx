@@ -9,7 +9,7 @@ import { CertificateLightbox } from "@/features/certificates/CertificateLightbox
 import { useTabStaggerInitial } from "@/components/transitions/tabStagger";
 
 export function CertificatesTab() {
-  // Skipped while a dark draw or deal pops the cards in itself.
+  // Skipped while a dark tab change pops the cards in itself.
   const staggerInitial = useTabStaggerInitial();
   const [openId, setOpenId] = useState<string | null>(null);
   const open = certificates.find((c) => c.id === openId) ?? null;

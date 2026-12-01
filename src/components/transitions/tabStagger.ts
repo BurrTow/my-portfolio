@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 
 /**
- * True while a dark draw or deal brings the page in. Its own pops
+ * True while a dark pull or slide brings the page in. Its own pops
  * (stageDarkPage) then animate each heading and card once, so the tabs skip
  * their own entrance stagger. Never true in light.
  */

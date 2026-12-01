@@ -8,7 +8,7 @@ import { staggerContainer, staggerItem } from "@/theme/motion";
 import { useTabStaggerInitial } from "@/components/transitions/tabStagger";
 
 export function AboutTab() {
-  // Skipped while a dark draw or deal pops the cards in itself.
+  // Skipped while a dark tab change pops the cards in itself.
   const staggerInitial = useTabStaggerInitial();
   return (
     <div>

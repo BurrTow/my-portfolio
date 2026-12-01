@@ -86,7 +86,7 @@ Not a fifth cut shape: plain rectangles, dark mode only, around the tab content.
 | Page card | `.dark-card` on the tab content: opaque `#0E0E10` fill on a `::before` reaching `--card-bleed` past the content (16px, 8px below 768px), so the layout never moves |
 | Resting cards | `.dark-deck-card`, two behind the page: `#1A1A1E` fill, 10px and 20px down-right, tilted back up to -1.5° / -3° around the top-right corner, capped by page height so the bottom swings out at most 12px / 24px (`DECK_POSES`, `restingPose`); hidden below 768px |
 | Edges | all three: 2px `--deck-edge` (box-shadow), the drifting stripes' dark red (`--stripe` at `--stripe-alpha`, 0.07), so the content cards' off-white borders stay the brightest outlines |
-| Motion | the page card never moves at rest. The resting cards (`RestingDeck`, `DeckCard`) lean toward the mouse (8px back, 4px front, at most 0.5° more tilt) and the top one peeks out 6px while a nav item is hovered or focused, on springs; desktop mouse and high tier only, frozen while the map is open. The draw and deal (`darkCards.ts`) move them during a tab change |
+| Motion | the page card never moves at rest. The resting cards (`RestingDeck`, `DeckCard`) lean toward the mouse (8px back, 4px front, at most 0.5° more tilt) and the top one peeks out 6px while a nav item is hovered or focused, on springs; desktop mouse and high tier only, frozen while the map is open. They hold still during a tab change: the pull (`darkCards.ts`) moves only the old page, which tucks back and fades into the top resting card, and the new page, which slides out from behind them and swings to the front |
 
 ## Inventory
 

@@ -637,8 +637,8 @@
    (SliceTransition's Deck), static at rest. Fill and edges reach
    --card-bleed past the content through a pseudo-element, so the layout
    never moves; darkCards.ts mirrors the two sizes. Stacking, all in the root
-   context: resting cards 1-2, the deal's dropping copy 3, the page 4, the
-   draw's flicked copy 5, the nav 20. */
+   context: the page pulled from behind the deck 0, resting cards 1-2, the
+   page 4, the old page's copy during a change 5, the nav 20. */
 :root {
   --card-bleed: 8px;
 }

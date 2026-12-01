@@ -8,22 +8,20 @@ import { useRef, type ReactNode } from "react";
 import { sliceVariants } from "@/theme/motion";
 import { MOTION_TOKENS } from "@/theme/motionTokens";
 import {
-  DARK_TAB_TRANSITION,
   darkCutVariants,
-  darkDealVariants,
-  darkDrawVariants,
+  darkPullVariants,
   darkSliceVariants,
+  darkSlideVariants,
 } from "@/theme/darkMotion";
-import type { TabId } from "@/store/useUIStore";
 import { useThemeStore } from "@/store/useThemeStore";
 import { usePerfStore } from "@/store/usePerfStore";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { isTravel } from "@/components/transitions/tabChangeKind";
-// Also, as a side effect, plays the old page's half of the dark draw and
-// deal (and the low tier's fade) on dark nav changes.
+// Also, as a side effect, plays the old page's half of the dark pull or
+// slide (and the low tier's fade) on dark nav changes.
 import {
+  isCompact,
   navDirection,
-  riseRotation,
   stageDarkPage,
 } from "@/components/transitions/darkCards";
 import { TabStaggerSilenced } from "@/components/transitions/tabStagger";
@@ -31,16 +29,16 @@ import { RestingDeck } from "@/components/transitions/RestingDeck";
 
 // The exiting child can't re-render, so its exit is resolved from
 // AnimatePresence's `custom`: the variants saved at this tab change. Dark
-// travel keeps the spin's timing; a dark nav change draws or deals the new
-// page while darkCards.ts moves the old one (cuts under its fade on the low
-// tier). Every exit listed below is a plain object, never a resolver.
+// travel keeps the spin's timing; a dark nav change pulls the new page out
+// of the deck (slides it in on phones and touch) while darkCards.ts moves the
+// old one (cuts under its fade on the low tier). Every exit listed below is a plain object, never a resolver.
 const savedExit = (base: Variants) => base.exit as TargetAndTransition;
 const WITH_SAVED_EXIT = new Map(
   [
     sliceVariants,
     darkSliceVariants,
-    darkDrawVariants,
-    darkDealVariants,
+    darkPullVariants,
+    darkSlideVariants,
     darkCutVariants,
   ].map((v): [Variants, Variants] => [v, { ...v, exit: savedExit }]),
 );
@@ -69,7 +67,6 @@ export function SliceTransition({
     id: string;
     base: Variants;
     dir: number;
-    rise: number;
   } | null>(null);
   if (saved.current?.id !== id) {
     const darkNow = useThemeStore.getState().theme === "dark";
@@ -80,13 +77,13 @@ export function SliceTransition({
         ? darkSliceVariants
         : low
           ? darkCutVariants
-          : DARK_TAB_TRANSITION[id as TabId] === "deal"
-            ? darkDealVariants
-            : darkDrawVariants;
+          : isCompact()
+            ? darkSlideVariants
+            : darkPullVariants;
     const dir = saved.current ? navDirection(saved.current.id, id) : 1;
-    saved.current = { id, base, dir, rise: riseRotation() };
+    saved.current = { id, base, dir };
   }
-  const { base, dir, rise } = saved.current;
+  const { base, dir } = saved.current;
   const card = dark ? "dark-card" : undefined;
 
   if (reducedMotion) {
@@ -100,7 +97,7 @@ export function SliceTransition({
     );
   }
 
-  const cardMove = base === darkDrawVariants || base === darkDealVariants;
+  const cardMove = base === darkPullVariants || base === darkSlideVariants;
   return (
     <>
       {dark && <RestingDeck />}
@@ -111,19 +108,19 @@ export function SliceTransition({
           animate="enter"
           exit="exit"
           variants={WITH_SAVED_EXIT.get(base)}
-          // Draw and deal: the heading and cards pop in while the page
+          // Pull and slide: the heading and cards pop in while the page
           // settles, and media waits behind a placeholder until it lands.
           ref={cardMove ? stageDarkPage : undefined}
-          // Light's enter reads the light tokens, as before; the deal comes
-          // from below (1) or above (-1); the draw starts on the top resting
-          // card's tilt.
+          // Light's enter reads the light tokens, as before. The pull drifts
+          // down (1) or up (-1) the nav's way, 4% of the screen at its peak;
+          // the slide comes in from that side.
           custom={
             base === sliceVariants
               ? MOTION_TOKENS.light
-              : base === darkDealVariants
-                ? dir
-                : base === darkDrawVariants
-                  ? rise
+              : base === darkPullVariants
+                ? { dir, drift: dir * 0.04 * window.innerHeight }
+                : base === darkSlideVariants
+                  ? dir
                   : undefined
           }
           className={card}

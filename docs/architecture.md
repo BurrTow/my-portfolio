@@ -117,28 +117,29 @@ Each transition is deliberately distinct:
   tilt is capped by page height (`restingPose`) so a card's bottom never
   swings out more than 12px / 24px: the peek looks the same on every page.
   The resting cards (`RestingDeck`) also lean slightly toward the mouse,
-  the back one more than the front, and the top one peeks out toward the
-  move a hovered or focused nav item would play; both settle on the dark
+  the back one more than the front, and the top one peeks out the way a
+  pull goes while a nav item is hovered or focused; both settle on the dark
   spring, never idle or loop, and only on a desktop mouse at the high tier.
-  They hold still while the map is open and while a draw or deal owns the
-  cards. The listeners are passive and read-only, so card hovers, the demo
-  carousel and the lightbox are untouched. Which move plays is set by the
-  destination tab (`DARK_TAB_TRANSITION` in `darkMotion.ts`):
-  - **draw** (Projects, Repos, About): the old page is flicked off to the
-    right, tilting 10° (down moving down the nav, up moving up), and the top
-    resting card rises to the front carrying the new page; the bottom card
-    moves up and a new one slides in under it, so the deck always shows two.
-  - **deal** (Certificates, Resume): the old page drops back onto the top
-    resting pose and turns into a resting card while the deck shifts down,
-    and the new page is dealt on top from the right (from below moving down,
-    from above moving up), carrying its content.
+  They hold still while the map is open and while a pull runs. The listeners
+  are passive and read-only, so card hovers, the demo carousel and the
+  lightbox are untouched.
+
+  Every dark tab change is one move, the PULL: the old page tucks back
+  (0.94, onto the top resting pose) while the new page, carrying its content,
+  slides out from behind the deck to the right (drifting down moving down
+  the nav, up moving up), moves in front at the peak while the tucking old
+  page still covers the overlap (so it never pops through), and swings back
+  over to the front; the old page then fades into the resting card under it,
+  so the deck is page + 2 resting cards again. Below 768px or on touch it is
+  the SLIDE: the old page slides out one side and the new one in from the
+  other, with no deck.
 
   [`darkCards.ts`](../src/components/transitions/darkCards.ts) moves the old
   page: an inert copy taken the moment the tab is set, before React
   re-renders, with media as dark placeholders. `SliceTransition` brings the
-  new page in (`darkDrawVariants`, `darkDealVariants`), and its ref
+  new page in (`darkPullVariants`, `darkSlideVariants`), and its ref
   (`stageDarkPage`) pops the `data-stagger="heading"` element and each
-  `data-stagger="item"` (on `SectionHeading`, `Card`, `Panel`) in 28ms apart
+  `data-stagger="item"` (on `SectionHeading`, `Card`, `Panel`) in 22ms apart
   while it settles; the tabs skip their own entrance stagger meanwhile
   ([`tabStagger.ts`](../src/components/transitions/tabStagger.ts)), and holds iframes and videos behind a dark page-outline
   placeholder until it lands, then fades them in. In dark the nav rail's

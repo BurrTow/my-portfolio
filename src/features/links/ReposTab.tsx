@@ -7,7 +7,7 @@ import { RepoCard } from "@/features/links/RepoCard";
 import { useTabStaggerInitial } from "@/components/transitions/tabStagger";
 
 export function ReposTab() {
-  // Skipped while a dark draw or deal pops the cards in itself.
+  // Skipped while a dark tab change pops the cards in itself.
   const staggerInitial = useTabStaggerInitial();
   return (
     <div>

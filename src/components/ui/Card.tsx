@@ -24,7 +24,7 @@ interface CardProps extends ComponentPropsWithoutRef<"div"> {
 export function Card({ children, className = "", wide = false, ...props }: CardProps) {
   return (
     <div
-      // Dark draw/deal pop this in (darkCards.ts stageDarkPage).
+      // Dark tab changes pop this in (darkCards.ts stageDarkPage).
       data-stagger="item"
       className={`group relative card-pop ${wide ? "card-pop-wide" : ""} ${FOCUS_RING} ${className}`}
       {...props}
