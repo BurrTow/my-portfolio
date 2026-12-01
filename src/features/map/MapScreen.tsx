@@ -23,8 +23,9 @@ import {
 } from "@/features/map/CityscapeBackdrop";
 import { MapDetail } from "@/features/map/MapDetail";
 import { TabIcon } from "@/components/ui/TabIcon";
-import { mapScreenVariants } from "@/theme/motion";
 import { darkMapScreenVariants } from "@/theme/darkMotion";
+import { lightMapScreenVariants } from "@/theme/lightMotion";
+import { playLightRipple } from "@/components/transitions/lightRipple";
 import { useThemeStore } from "@/store/useThemeStore";
 import {
   assembleMapUI,
@@ -80,8 +81,8 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
   const [travelId, setTravelId] = useState<TabId | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
-  // Theme saved at open: dark gets the starburst spin (darkSpin.ts),
-  // light keeps mapScreenVariants untouched.
+  // Theme saved at open: dark gets the starburst spin (darkSpin.ts), light
+  // the ripple (lightRipple.ts).
   const [dark] = useState(() => useThemeStore.getState().theme === "dark");
 
   // Mouse-first: a fine pointer gets hover affordances and click-to-travel.
@@ -190,7 +191,7 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
   const spinOn = dark && !reducedMotion && tier !== "low";
   const [spinOpen] = useState(mapOpenedByUser);
   // Layers only on a desktop at the high tier; phones and touch get the two
-  // bursts. Read once, so nothing changes mid-spin.
+  // bursts (light: 3 rings, else 2). Read once, so nothing changes mid-spin.
   const [layeredSpin] = useState(
     () =>
       tier === "high" &&
@@ -213,6 +214,20 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
     playDarkSpin(false, layeredSpin);
     assembleMapUI(dialogRef.current, "out");
   }, [spinOn, transitioning, layeredSpin]);
+
+  // Light ripple, the dark spin's counterpart with the same rules: rings out
+  // from the centre as the map opens, one as it closes or travels. None on
+  // the low tier (it crossfades), with reduced motion, or on page load.
+  const rippleOn = !dark && !reducedMotion && tier !== "low";
+  const rings = layeredSpin ? 3 : 2;
+  useEffect(() => {
+    // Cleanup cuts the open ripple short if the map starts leaving mid-way.
+    if (rippleOn && spinOpen && !transitioning) return playLightRipple(true, rings);
+  }, [rippleOn, spinOpen, transitioning, rings]);
+  useEffect(() => {
+    // Not cancelled: it outlives this screen.
+    if (rippleOn && transitioning) playLightRipple(false, rings);
+  }, [rippleOn, transitioning, rings]);
 
   const handleAnimationComplete = useCallback(
     (definition: AnimationDefinition) => {
@@ -318,10 +333,8 @@ export function MapScreen({ onClose }: { onClose: () => void }) {
       {...(reducedMotion
         ? {}
         : {
-            variants: dark ? darkMapScreenVariants : mapScreenVariants,
-            custom: dark
-              ? { low: tier === "low", instantOpen: !spinOpen }
-              : undefined,
+            variants: dark ? darkMapScreenVariants : lightMapScreenVariants,
+            custom: { low: tier === "low", instantOpen: !spinOpen },
             initial: "initial" as const,
             animate: traveling
               ? ("travel" as const)

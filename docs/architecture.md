@@ -195,6 +195,24 @@ Each transition is deliberately distinct:
   background never moves or changes. Low tier crossfades the overlay in
   ~150ms; reduced motion cuts.
 
+### Light-mode motion
+
+Light (Persona 3 mood: smooth, flowing, watery) has its own transitions in
+light-only code, mirroring the dark ones' structure: the same moments, the
+same tier gating, the same rule that page load never animates.
+
+- **Map: the RIPPLE**
+  ([`lightRipple.ts`](../src/components/transitions/lightRipple.ts), timing
+  in [`theme/lightMotion.ts`](../src/theme/lightMotion.ts)). Opening sends
+  soft rings out from the screen centre like a drop into water (3 on a
+  desktop at the high tier, 2 on medium and phones), 70ms apart, each a thin
+  cyan or white line over a faint pale-blue band, growing from 0.2 past the
+  screen edges as it fades; the map surfaces as the first ring passes (a
+  smooth rise, no overshoot, readable by ~350ms). Closing and travel send a
+  single outward ring as the page surfaces. Outlines only, never a filled or
+  dark shape. Travel has the ring instead of the bar sweep (MaskWipe skips
+  `LightWipe` for it). Low tier crossfades in ~150ms; reduced motion cuts.
+
 **Brightness limit for dark transitions.** No frame may show a solid
 full-screen colour, a full panel of white or near-white, or a shape covering
 more than ~40% of the viewport, and the largest-coverage moment lasts under
