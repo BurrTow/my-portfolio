@@ -1,9 +1,10 @@
-import { animate } from "framer-motion";
+import { animate, type AnimationPlaybackControls } from "framer-motion";
 import { TABS, useUIStore } from "@/store/useUIStore";
 import { useThemeStore } from "@/store/useThemeStore";
 import { usePerfStore } from "@/store/usePerfStore";
 import { MOTION_TOKENS } from "@/theme/motionTokens";
 import { isTravel } from "@/components/transitions/tabChangeKind";
+import { headingContainer } from "@/theme/motion";
 import {
   DARK_CARD_FADE_SEC,
   DARK_PULL_SEATED,
@@ -29,7 +30,9 @@ const bleed = () => (window.matchMedia("(min-width: 768px)").matches ? 16 : 8);
  *            mid-lift (200)
  *   230-370  it travels over the deck to the front, fully in view
  *   370-430  it seats with a tiny press, then rests at transform: none
- *   370-520  heading, then each item, pops in 15ms apart
+ *   430      seated: the title, hidden until now, starts its letter reveal
+ *            (20ms a letter, 0.31s each; ~0.9s for a 12-letter title)
+ *   500-655  each card or panel pops in, 15ms apart, after the title
  *   ~430-530 iframes and videos fade in over their placeholders
  * Moving elements: the old page's copy and the new page. The resting cards
  * hold still (RestingDeck reads deckBusy).
@@ -37,7 +40,8 @@ const bleed = () => (window.matchMedia("(min-width: 768px)").matches ? 16 : 8);
  * SLIDE timeline (below 768px or touch):
  *   0-180    the old page's copy slides out to the side and fades
  *   ~76-296  the new page slides in from the other side
- *   ~216-436 heading and items pop in; ~296-446 media fades in
+ *   ~296     seated: the title starts its letter reveal
+ *   ~366-~520 cards and panels pop in, 22ms apart; ~296-446 media fades in
  */
 const TUCK_SEC = 0.15;
 const TUCK: [number, number, number, number] = [0.55, 0, 1, 0.45];
@@ -47,9 +51,21 @@ const COPY_FADE = { delay: 0.15, duration: 0.04 };
  * how many get their own slot, each pop's fade and move, and the media fade
  * (all seconds).
  */
-const PULL_STAGE = { at: 0.37, step: 0.015, slots: 5, fade: 0.07, move: 0.08, media: 0.1 };
+/** When the new page has seated, seconds from the tab being set. */
+const PULL_SEATED = DARK_PULL_SEATED;
+const SLIDE_SEATED = DARK_SLIDE_DELAY + DARK_SLIDE_SEC + 0.016;
+/** The cards follow the title by this much, so the title leads. */
+const AFTER_TITLE = 0.07;
+const PULL_STAGE = {
+  at: PULL_SEATED + AFTER_TITLE,
+  step: 0.015,
+  slots: 5,
+  fade: 0.07,
+  move: 0.08,
+  media: 0.1,
+};
 const SLIDE_STAGE = {
-  at: 0.2,
+  at: SLIDE_SEATED + AFTER_TITLE,
   step: 0.022,
   slots: 6,
   fade: 0.08,
@@ -61,6 +77,9 @@ const SLIDE_OUT_SEC = 0.18;
 /** The new page's pops and media fade, set by the transition that started. */
 let stageFrom = -Infinity;
 let stage = PULL_STAGE;
+let seatedAt = PULL_SEATED;
+/** Shows the title now, finished, if a transition is cut short. */
+let finishTitle: (() => void) | null = null;
 /** Media fades in this long after the new page mounts. */
 let landsAt = 0;
 /** How far the pull slides the new page out: 35% of the page's width. */
@@ -131,6 +150,7 @@ function playPull(page: HTMLElement) {
   stageFrom = performance.now();
   busyUntil = stageFrom + DARK_PULL_SEATED * 1000;
   stage = PULL_STAGE;
+  seatedAt = PULL_SEATED;
   landsAt = DARK_PULL_SEATED - 0.016;
   // Read by SliceTransition in the render this update triggers.
   pullOut = 0.35 * page.offsetWidth;
@@ -148,6 +168,7 @@ function playPull(page: HTMLElement) {
 function playSlide(page: HTMLElement, dir: number) {
   stageFrom = performance.now();
   stage = SLIDE_STAGE;
+  seatedAt = SLIDE_SEATED;
   landsAt = DARK_SLIDE_DELAY + DARK_SLIDE_SEC;
 
   const { layer, box } = pageCopy(page);
@@ -186,7 +207,9 @@ export function stageDarkPage(content: HTMLElement | null) {
   const found = Array.from(content.querySelectorAll<HTMLElement>('[data-stagger="item"]'));
   // An item inside another (a card in a panel) rides with its outer one.
   const items = found.filter((el) => !found.some((o) => o !== el && o.contains(el)));
-  (heading ? [heading, ...items] : items).forEach((el, i) => {
+  if (heading) revealTitle(heading, elapsed);
+  // The title has its own reveal; the cards and panels follow it.
+  items.forEach((el, i) => {
     const delay = Math.max(0, stage.at + Math.min(i, stage.slots) * stage.step - elapsed);
     el.style.opacity = "0";
     Promise.all([
@@ -236,6 +259,72 @@ export function stageDarkPage(content: HTMLElement | null) {
 export const isCompact = () =>
   window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
 
+/** Dark: a little quicker than the title reveal's usual 0.42s per letter. */
+const TITLE_SEC = 0.31;
+const { staggerChildren } = (
+  headingContainer.enter as { transition: { staggerChildren: number } }
+).transition;
+
+/**
+ * The title's letter reveal, held until the page has seated so it can be
+ * seen: the heading stays at opacity 0 (no layout change, still read by
+ * screen readers) while the card moves, then its letters wipe up from the
+ * baseline one by one, as the usual reveal does, on the dark ease-out. The
+ * heading skipped its own reveal on mount (tabStagger.ts). Anything that cuts
+ * the transition short finishes it at once, so it never stays hidden.
+ */
+function revealTitle(heading: HTMLElement, elapsed: number) {
+  finishTitle?.();
+  const at = Math.max(0, seatedAt - elapsed);
+  const letters = Array.from(
+    heading.querySelectorAll<HTMLElement>("h2 > span[aria-hidden] > span"),
+  );
+  heading.style.opacity = "0";
+  const runs: AnimationPlaybackControls[] = letters.map((letter, i) => {
+    animate(letter, { y: "120%", opacity: 0 }, { duration: 0 });
+    return animate(
+      letter,
+      { y: ["120%", "0%"], opacity: [0, 1] },
+      { delay: at + i * staggerChildren, duration: TITLE_SEC, ease: MOTION_TOKENS.dark.easeExit },
+    );
+  });
+  // Shown at the seat, as its first letter starts.
+  runs.push(animate(heading, { opacity: [0, 1] }, { delay: at, duration: 0.001 }));
+
+  const finish = () => {
+    runs.forEach((run) => run.complete());
+    heading.style.opacity = "";
+    if (finishTitle === finish) finishTitle = null;
+  };
+  finishTitle = finish;
+  Promise.all(runs).then(finish);
+}
+
+/**
+ * Dev only: the page's scroll size before, during and after a dark tab
+ * change. The new page may be longer or shorter, so the size may change;
+ * what must never happen is the transition itself pushing it past both the
+ * before and the after size.
+ */
+function watchScrollSize() {
+  const root = document.documentElement;
+  const size = () => [root.scrollWidth, root.scrollHeight];
+  const [w0, h0] = size();
+  let [wMax, hMax] = [w0, h0];
+  const start = performance.now();
+  const tick = () => {
+    const [w, h] = size();
+    wMax = Math.max(wMax, w);
+    hMax = Math.max(hMax, h);
+    if (performance.now() - start < 800) return void requestAnimationFrame(tick);
+    console.info(`[dark tab change] scroll size ${w0}x${h0} -> ${w}x${h} (largest during: ${wMax}x${hMax})`);
+    if (wMax > Math.max(w0, w) || hMax > Math.max(h0, h)) {
+      console.warn("[dark tab change] the transition extended the page's scroll size");
+    }
+  };
+  requestAnimationFrame(tick);
+}
+
 /** 1 when the change moves down the nav, -1 when it moves up. */
 export const navDirection = (from: string, to: string) =>
   TABS.indexOf(to as (typeof TABS)[number]) > TABS.indexOf(from as (typeof TABS)[number])
@@ -246,15 +335,24 @@ export const navDirection = (from: string, to: string) =>
 // page, which is what the copy needs. Read-only on the store. Imported for
 // this side effect by SliceTransition, which brings the new page in.
 const unsubscribe = useUIStore.subscribe((s, prev) => {
-  if (s.activeTab === prev.activeTab || isTravel()) return;
+  if (s.activeTab === prev.activeTab) return;
+  // A new tab change, travel included, never leaves a title hidden.
+  finishTitle?.();
+  if (isTravel()) return;
   if (useThemeStore.getState().theme !== "dark") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   // The page SliceTransition is about to replace.
   const page = document.querySelector<HTMLElement>('[role="tabpanel"] > .dark-card');
   if (!page) return;
+  if (import.meta.env.DEV) watchScrollSize();
   if (usePerfStore.getState().tier === "low") return playFade(page);
   if (isCompact()) return playSlide(page, navDirection(prev.activeTab, s.activeTab));
   playPull(page);
 });
+// Nor does a theme toggle mid-transition.
+const unsubscribeTheme = useThemeStore.subscribe(() => finishTitle?.());
 // Dev: a hot reload would otherwise add a second listener (two transitions).
-import.meta.hot?.dispose(unsubscribe);
+import.meta.hot?.dispose(() => {
+  unsubscribe();
+  unsubscribeTheme();
+});

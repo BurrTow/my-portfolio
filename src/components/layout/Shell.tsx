@@ -5,7 +5,12 @@ import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 export function Shell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen text-p3-white">
+    // overflow-clip: transformed content (the dark deck's resting cards, a
+    // page mid-pull or mid-slide) can never add scroll to the page. It is
+    // the full viewport width, so only what is already off-screen is cut,
+    // and clip (unlike hidden) makes no scroll container; fixed layers (nav,
+    // background, map, lightbox) are not clipped by it.
+    <div className="min-h-screen overflow-clip text-p3-white">
       <BackgroundFX />
       <Nav />
       <ThemeToggle />

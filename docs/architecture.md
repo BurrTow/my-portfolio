@@ -116,6 +116,12 @@ Each transition is deliberately distinct:
   corner, peeking out at its edges (`DECK_POSES`; hidden below 768px). The
   tilt is capped by page height (`restingPose`) so a card's bottom never
   swings out more than 12px / 24px: the peek looks the same on every page.
+  None of it can add scroll to the page: `Shell`'s outermost wrapper is
+  `overflow: clip` (the full viewport width, so only what is off-screen is
+  cut, and no scroll container), and the root has `scrollbar-gutter: stable`
+  so a scrollbar coming or going never shifts the layout. In dev, each dark
+  tab change logs the page's scroll size and warns if the transition pushed
+  it past both the before and the after size.
   The resting cards (`RestingDeck`) also lean slightly toward the mouse,
   the back one more than the front, and the top one peeks out the way a
   pull goes while a nav item is hovered or focused; both settle on the dark
@@ -140,8 +146,12 @@ Each transition is deliberately distinct:
   re-renders, with media as dark placeholders. `SliceTransition` brings the
   new page in (`darkPullVariants`, `darkSlideVariants`), and its ref
   (`stageDarkPage`) pops the `data-stagger="heading"` element and each
-  `data-stagger="item"` (on `SectionHeading`, `Card`, `Panel`) in once it
-  has seated (15ms apart; 22ms on the mobile slide)
+  `data-stagger="item"` (on `Card`, `Panel`) in once it has seated, 70ms
+  after the title starts (15ms apart; 22ms on the mobile slide). The title
+  (`data-stagger="heading"`, on `SectionHeading`) stays at opacity 0 while the
+  card moves (still read by screen readers), skips its usual reveal on mount,
+  and plays it once the card has seated, a little quicker in dark (0.31s a
+  letter); a new tab change, travel or a theme toggle finishes it at once
   while it settles; the tabs skip their own entrance stagger meanwhile
   ([`tabStagger.ts`](../src/components/transitions/tabStagger.ts)), and holds iframes and videos behind a dark page-outline
   placeholder until it lands, then fades them in. In dark the nav rail's

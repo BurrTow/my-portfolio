@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { headingContainer, headingLetter } from "@/theme/motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useTabStaggerInitial } from "@/components/transitions/tabStagger";
 
 /**
  * Tab heading with a per-character reveal.
@@ -23,6 +24,9 @@ export function SectionHeading({
   subtitle?: string;
 }) {
   const reducedMotion = usePrefersReducedMotion();
+  // During a dark tab change the reveal waits for the card to seat, and
+  // darkCards.ts plays it then.
+  const revealInitial = useTabStaggerInitial();
 
   return (
     // data-stagger: dark tab changes pop this in (darkCards.ts stageDarkPage).
@@ -39,7 +43,7 @@ export function SectionHeading({
             <motion.span
               aria-hidden="true"
               variants={headingContainer}
-              initial="initial"
+              initial={revealInitial}
               animate="enter"
               className="flex overflow-hidden pb-[0.12em]"
             >

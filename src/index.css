@@ -236,6 +236,12 @@
     --card-scale: 1.02;
   }
 
+  /* A vertical scrollbar coming or going (a short page, then a long one)
+     never shifts the layout sideways. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply bg-page font-ui text-ink antialiased;
   }
